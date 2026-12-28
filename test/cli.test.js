@@ -97,3 +97,11 @@ test('DC-2026-0001 blocks parameters rejected by gpt-6.2-sol', () => {
     'client.responses.create(model="gpt-6.2-sol", tools=[])\n',
   );
 });
+
+test('rejects empty --fail-within and non-ISO --today', () => {
+  const path = file('m = "gpt-4o"\n');
+  assert.equal(run([path, '--fail-within', ''], quiet), 2);
+  assert.equal(run([path, '--fail-within', '   '], quiet), 2);
+  assert.equal(run([path, '--today', '2026-1-1'], quiet), 2);
+  assert.equal(run([path, '--today', '2026-02-30'], quiet), 2);
+});

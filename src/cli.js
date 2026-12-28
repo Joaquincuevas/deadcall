@@ -16,6 +16,9 @@ Options:
   -h, --help
 `;
 
+const isIsoDate = (s) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s;
+
 export const daysUntil = (date, today) => Math.round((Date.parse(date) - Date.parse(today)) / 86_400_000);
 
 function describe(days) {
@@ -43,8 +46,9 @@ export function run(argv, out = console.log) {
 
   const command = ['check', 'fix'].includes(positionals[0]) ? positionals.shift() : 'check';
   const today = values.today ?? new Date().toISOString().slice(0, 10);
-  const within = values['fail-within'] === undefined ? Infinity : Number(values['fail-within']);
-  if (Number.isNaN(Date.parse(today)) || Number.isNaN(within) || positionals.length > 1) {
+  const rawWithin = values['fail-within'];
+  const within = rawWithin === undefined ? Infinity : rawWithin.trim() === '' ? NaN : Number(rawWithin);
+  if (!isIsoDate(today) || Number.isNaN(within) || positionals.length > 1) {
     return out(HELP), 2;
   }
 
