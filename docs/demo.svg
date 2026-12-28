@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 390" width="820" height="390" role="img" aria-label="deadcall fix terminal output">
+  <defs>
+    <style>
+      .bg { fill: #0d1117; }
+      .bar { fill: #161b22; }
+      .title { fill: #8b949e; font: 12px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+      .txt { fill: #e6edf3; font: 13px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+      .prompt { fill: #7ee787; }
+      .err { fill: #ff7b72; font-weight: 600; }
+      .warn { fill: #d29922; }
+      .dim { fill: #8b949e; }
+      .accent { fill: #79c0ff; }
+      .ok { fill: #7ee787; font-weight: 600; }
+    </style>
+  </defs>
+  <rect class="bg" width="820" height="390" rx="10"/>
+  <path class="bar" d="M10 0h800a10 10 0 0 1 10 10v24H0V10A10 10 0 0 1 10 0z"/>
+  <circle cx="20" cy="17" r="5.5" fill="#ff5f56"/>
+  <circle cx="38" cy="17" r="5.5" fill="#ffbd2e"/>
+  <circle cx="56" cy="17" r="5.5" fill="#27c93f"/>
+  <text class="title" x="410" y="21" text-anchor="middle">deadcall fix .</text>
+
+  <text class="txt" x="20" y="60"><tspan class="prompt">$</tspan> node ../deadcall/bin/deadcall.js fix .</text>
+
+  <text class="txt" x="20" y="92"><tspan class="err">✗ DC-2027-0001</tspan>  gpt-4.1-mini shuts down in 17 days (2027-01-14)</text>
+  <text class="txt" x="20" y="114">  .env:1 <tspan class="accent">→ gpt-6-luna</tspan></text>
+  <text class="txt dim" x="20" y="136">  https://developers.openai.com/api/docs/deprecations</text>
+
+  <text class="txt" x="20" y="168"><tspan class="err">✗ DC-2027-0003</tspan>  claude-opus-4-5 shuts down in 25 days (2027-01-22)</text>
+  <text class="txt" x="20" y="190">  src/agent.ts:5 <tspan class="accent">→ claude-opus-5-6</tspan></text>
+  <text class="txt warn" x="20" y="212">  ! Sampling parameters return a 400 error on the replacement. Remove them.</text>
+  <text class="txt dim" x="20" y="234">  https://platform.claude.com/docs/en/about-claude/model-deprecations</text>
+
+  <text class="txt" x="20" y="266"><tspan class="err">✗ DC-2027-0001</tspan>  gpt-4o shuts down in 17 days (2027-01-14)</text>
+  <text class="txt" x="20" y="288">  src/chat.py:4 <tspan class="accent">→ gpt-6-luna</tspan></text>
+  <text class="txt dim" x="20" y="310">  https://developers.openai.com/api/docs/deprecations</text>
+
+  <text class="txt ok" x="20" y="352">Rewrote 2 call(s). 1 need a manual change. Review the diff and run your tests.</text>
+</svg>

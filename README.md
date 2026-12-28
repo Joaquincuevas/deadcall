@@ -1,36 +1,37 @@
 # deadcall
 
-**Find and fix the API calls that are about to die.**
+**Find and fix API calls before their shutdown date breaks production.**
 
-Providers retire models and endpoints on a fixed date. deadcall is a command and
-an open registry: each retirement gets a public ID, a detection rule, a fix when
-one is safe, and a test that proves it. No API key, and your code never leaves
-your machine.
+[![CI](https://github.com/Joaquincuevas/deadcall/actions/workflows/ci.yml/badge.svg)](https://github.com/Joaquincuevas/deadcall/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Node >=20](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](package.json)
+[![Good first issues](https://img.shields.io/github/issues/Joaquincuevas/deadcall/good%20first%20issue?label=good%20first%20issues&color=7057ff)](https://github.com/Joaquincuevas/deadcall/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
 
-## Try it
+API providers retire models on fixed dates (for example, OpenAI shuts down `gpt-4o` and `gpt-4.1` on **2027-01-14**, and Anthropic retires `claude-opus-4-5` on **2027-01-22**). Model names hide in code, `.env` files, and YAML configs until requests start failing with 404 or 400 errors.
 
-```bash
-git clone https://github.com/Joaquincuevas/deadcall
-cd deadcall && npm install
-node bin/deadcall.js check ../your-project
-```
+`deadcall` is a local CLI, a GitHub Action, and an open YAML registry. Each retirement has a public ID, a verified official source, a safe rewrite when one exists, and parameter blockers so `fix` refuses to rewrite calls that would return HTTP 400 on the replacement model. No API key required; your code never leaves your machine.
 
-```text
-✗ DC-2027-0001  gpt-4o shuts down in 17 days (2027-01-14)
-  src/chat.py:42 → gpt-6-luna
-  https://developers.openai.com/api/docs/deprecations
-```
+![deadcall fix terminal output](docs/demo.svg)
 
-`fix` rewrites the model ID. It leaves a file untouched when it also uses a
-parameter the replacement may reject, and tells you why.
+## Run it in one line
+
+Requires Node 20+.
 
 ```bash
-node bin/deadcall.js fix ../your-project
+git clone --depth 1 https://github.com/Joaquincuevas/deadcall /tmp/deadcall && npm --prefix /tmp/deadcall install --omit=dev --silent && node /tmp/deadcall/bin/deadcall.js check .
 ```
 
-A new model can behave differently. Always review the diff and run your tests.
+To rewrite calls that are safe to migrate automatically (leaving any file with incompatible parameters untouched and explaining why):
+
+```bash
+node /tmp/deadcall/bin/deadcall.js fix .
+```
+
+A replacement model can still behave differently. Always review the diff and run your tests.
 
 ## GitHub Action
+
+Fail CI when a codebase calls a model shutting down within 30 days (set `fail-within: ''` to fail on any scheduled shutdown):
 
 ```yaml
 - uses: actions/checkout@v4
@@ -51,15 +52,20 @@ A new model can behave differently. Always review the diff and run your tests.
 
 ## Limits
 
-- Matches exact model IDs in quoted strings, plus bare values in config files.
-- Does not follow IDs built at runtime.
-- Parameter checks look at the whole file, so they can warn too often.
-- Dates apply to each provider's own API, not to Bedrock, Vertex or Azure.
+- Matches exact model IDs in quoted strings (skipping full-line comments), plus bare values in config files (`.env`, `.yml`, `.yaml`, `.toml`, `.ini`).
+- Does not follow model IDs built dynamically at runtime.
+- Parameter blockers inspect the whole file, so they can warn conservatively when a file mixes endpoints or configs.
+- Shutdown dates apply to each provider's own API, not to Bedrock, Vertex, or Azure.
 
 ## Contributing
 
-Adding a retirement is one YAML file, a great first pull request. See
-[CONTRIBUTING.md](CONTRIBUTING.md) and the [roadmap](ROADMAP.md).
+Adding a retirement is **one YAML file** and takes about 10 minutes — no JavaScript experience needed.
+
+1. Pick an open [`good first issue`](https://github.com/Joaquincuevas/deadcall/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or [`help wanted`](https://github.com/Joaquincuevas/deadcall/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) issue and comment so two people do not duplicate work.
+2. Follow [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/record-format.md](docs/record-format.md).
+3. Run `npm test` and open a pull request.
+
+See [ROADMAP.md](ROADMAP.md) for what comes next.
 
 ## License
 
