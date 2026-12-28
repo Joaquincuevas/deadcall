@@ -51,11 +51,13 @@ test('--fail-within controls the exit code', () => {
 test('DC-2026-0001 blocks parameters rejected by gpt-6.2-sol', () => {
   for (const snippet of [
     'create(model="gpt-5", reasoning_effort="none")\n',
+    'create(model="gpt-5", reasoning_effort="minimal")\n',
     'create(model="gpt-5", temperature=0.5)\n',
     'create(model="o3", top_p=0.9)\n',
     'create(model="gpt-5", logprobs=True)\n',
     'create(model="gpt-5", max_tokens=512)\n',
     'chat.completions.create(model="gpt-5", tools=[])\n',
+    'params["tools"] = []\nchat.completions.create(model="gpt-5", **params)\n',
   ]) {
     const path = file(snippet);
     assert.equal(run(['fix', path], quiet), 1, snippet);

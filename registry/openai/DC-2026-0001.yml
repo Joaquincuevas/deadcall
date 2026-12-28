@@ -11,13 +11,13 @@ match:
     - o3
     - o3-2025-04-16
 blockers:
-  - pattern: '(?:reasoning_effort|effort)["\x27]?\s*[=:]\s*["\x27]none["\x27]'
-    message: "gpt-6.2-sol rejects reasoning effort set to none. Use at least low."
-  - pattern: '\b(temperature|top_p|logprobs|top_logprobs)\b["\x27]?\s*[=:]'
+  - pattern: '(?:reasoning_effort|effort)["\x27]?\]?\s*[=:]\s*["\x27](?:none|minimal)["\x27]'
+    message: "gpt-6.2-sol requires reasoning effort of at least low (rejects none and minimal)."
+  - pattern: '\b(temperature|top_p|logprobs|top_logprobs)\b["\x27]?\]?\s*[=:]'
     message: "gpt-6.2-sol requires reasoning effort of at least low and rejects temperature, top_p, logprobs and top_logprobs."
-  - pattern: '\bmax_tokens\b["\x27]?\s*[=:]'
+  - pattern: '\bmax_tokens\b["\x27]?\]?\s*[=:]'
     message: "max_tokens is deprecated and rejected by reasoning models. Use max_completion_tokens (Chat Completions) or max_output_tokens (Responses)."
-  - pattern: '\btools\b["\x27]?\s*[=:]'
+  - pattern: '\btools\b["\x27]?\]?\s*[=:]'
     unless: 'responses\.create|/v1/responses'
     message: "gpt-6.2-sol requires the Responses API for tool calling."
 test:
