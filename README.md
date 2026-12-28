@@ -24,7 +24,7 @@ d=$(mktemp -d) && git clone --depth 1 https://github.com/Joaquincuevas/deadcall 
 To rewrite calls that are safe to migrate automatically (leaving any file with incompatible parameters untouched and explaining why):
 
 ```bash
-node "$d/bin/deadcall.js" fix .
+d=$(mktemp -d) && git clone --depth 1 https://github.com/Joaquincuevas/deadcall "$d" && npm --prefix "$d" install --omit=dev --silent && node "$d/bin/deadcall.js" fix .
 ```
 
 A replacement model can still behave differently. Always review the diff and run your tests.
