@@ -1,0 +1,15 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-28
+
+### Added
+- Local CLI (`check` and `fix`) with `--fail-within` and `--today` flags.
+- Open YAML retirement registry with 5 verified records covering OpenAI (`DC-2026-0001`, `DC-2027-0001`, `DC-2027-0002`) and Anthropic (`DC-2026-0002`, `DC-2027-0003`).
+- Parameter blockers for `gpt-6-luna`, `gpt-6.2-sol`, `claude-sonnet-5-6`, and `claude-opus-5-6` so `fix` leaves files untouched when a parameter would return HTTP 400.
+- Composite GitHub Action (`action.yml`) with CI smoke test.
+- Scanner support for quoted strings in JS/TS/Python/JSON, bare values in `.env`/YAML/TOML/INI (including YAML lists and `.ini` comments), case-insensitive extensions, and full-line comment skipping.
+- Strict CLI validation for `--fail-within` and ISO `YYYY-MM-DD` `--today` dates.
