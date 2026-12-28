@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { run } from '../src/cli.js';
 import { loadRegistry } from '../src/registry.js';
-import { scanText } from '../src/scan.js';
+import { isScannable, scanText } from '../src/scan.js';
 
 const records = loadRegistry();
 const count = (text, path) => scanText(text, path, records).length;
@@ -46,4 +46,15 @@ test('--fail-within controls the exit code', () => {
   const path = file('m = "gpt-4o"\n');
   assert.equal(run([path, '--today', '2026-12-01', '--fail-within', '10'], quiet), 0);
   assert.equal(run([path, '--today', '2027-01-10', '--fail-within', '10'], quiet), 1);
+});
+
+test('skips full-line comments and handles uppercase extensions and YAML lists', () => {
+  assert.equal(count('# model = "gpt-4o"', 'a.py'), 0);
+  assert.equal(count('// model: "gpt-4o"', 'a.ts'), 0);
+  assert.equal(count('# MODEL=gpt-4o', '.env'), 0);
+  assert.equal(count('; model = gpt-4o', 'a.ini'), 0);
+  assert.equal(count('models:\n  - gpt-4o\n', 'config.YAML'), 1);
+  assert.equal(count('model = gpt-4o ; prod', 'settings.ini'), 1);
+  assert.equal(isScannable('APP.PY'), true);
+  assert.equal(isScannable('config.YAML'), true);
 });
