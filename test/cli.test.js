@@ -55,6 +55,8 @@ test('skips full-line comments and handles uppercase extensions and YAML lists',
   assert.equal(count('; model = gpt-4o', 'a.ini'), 0);
   assert.equal(count('models:\n  - gpt-4o\n', 'config.YAML'), 1);
   assert.equal(count('model = gpt-4o ; prod', 'settings.ini'), 1);
+  assert.equal(count('MODEL=gpt-4o;preview', '.env'), 0);
+  assert.equal(count('models:\n  - gpt-4o#preview\n', 'config.yaml'), 0);
   assert.equal(isScannable('APP.PY'), true);
   assert.equal(isScannable('config.YAML'), true);
 });

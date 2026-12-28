@@ -29,9 +29,12 @@ function isCommentLine(line, path) {
 // Code files match only a whole quoted string. Config files also match bare values.
 function pattern(model, path) {
   const id = escape(model);
+  const e = ext(path);
   const quoted = `(?<=(["'\`]))${id}(?=\\1)`;
-  const bare = `(?<=[:=][ \\t]*|^[ \\t]*-[ \\t]+)${id}(?=[ \\t]*(?:[#;].*)?$)`;
-  const config = CONFIG.has(ext(path)) || isEnv(basename(path));
+  const prefix = e === '.yml' || e === '.yaml' ? '[:=][ \\t]*|^[ \\t]*-[ \\t]+' : '[:=][ \\t]*';
+  const comment = e === '.ini' ? '[#;]' : '#';
+  const bare = `(?<=${prefix})${id}(?=(?:[ \\t]+${comment}.*)?[ \\t]*$)`;
+  const config = CONFIG.has(e) || isEnv(basename(path));
   return new RegExp(config ? `${quoted}|${bare}` : quoted, 'g');
 }
 
