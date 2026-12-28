@@ -12,7 +12,12 @@ runs:
   steps:
     - run: npm ci --omit=dev --silent --prefix "$GITHUB_ACTION_PATH"
       shell: bash
-    - run: node "$GITHUB_ACTION_PATH/bin/deadcall.js" check "$SCAN_PATH" --fail-within "$FAIL_WITHIN"
+    - run: |
+        args=(check "$SCAN_PATH")
+        if [ -n "$FAIL_WITHIN" ]; then
+          args+=(--fail-within "$FAIL_WITHIN")
+        fi
+        node "$GITHUB_ACTION_PATH/bin/deadcall.js" "${args[@]}"
       shell: bash
       env:
         SCAN_PATH: ${{ inputs.path }}

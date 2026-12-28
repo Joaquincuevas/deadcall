@@ -18,3 +18,15 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: npm ci
       - run: npm test
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: mkdir -p /tmp/deadcall-smoke && echo 'model = "gpt-6-luna"' > /tmp/deadcall-smoke/app.py
+      - uses: ./
+        with:
+          path: /tmp/deadcall-smoke
+          fail-within: ''
