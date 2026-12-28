@@ -25,10 +25,10 @@ The trap is that a blind find-and-replace often turns a future 404 into an immed
 
 So `deadcall` pairs an open YAML registry with parameter `blockers`. Running `deadcall check .` reports upcoming shutdowns (and fails CI via the GitHub Action when a model is within `--fail-within` days). Running `deadcall fix .` rewrites safe calls and leaves files with incompatible parameters untouched, printing the exact reason and official doc link. It runs locally with Node 20+, needs no API key, and sends nothing off your machine.
 
-To test it on real codebases, I scanned 28 active public GitHub repos (>=500 stars, <=50 MB, pushed since 2025-06-01, non-fork, non-archived) matching `openai` or `anthropic` (script and anonymized counts are in `scripts/scan-public-repos.mjs` and `docs/public-scan-summary.json`):
+To test it on real codebases, I scanned 28 active public GitHub repos (>=500 stars, <=50 MB, pushed since 2025-06-01, non-fork, non-archived) matching `openai` or `anthropic` in README, description, or topics (script and anonymized counts are in `scripts/scan-public-repos.mjs` and `docs/public-scan-summary.json`):
 
 - 10 of 28 repos (35.7%) had at least one retiring model reference (8 of 28 in non-test files; 6 of 28 with non-test `gpt-4o`/`gpt-4.1` references).
-- 103 of 246 findings (41.9%) were in files with parameters that the replacement model rejects, so `fix` refused to touch them.
+- 103 of 246 matches (41.9%; 139 of 246 are in tests or fixtures) were in files that also use a parameter the replacement may reject, so `fix` refused to touch them.
 - In a manual review of 30 stratified findings, 16 were live defaults/API calls/CI/catalogs, 9 were test fixtures, 4 were model-family prefix checks (all marked blocked), and 0 were unrelated non-LLM matches.
 
 Known limits: it matches exact model IDs in quoted strings (skipping full-line comments) and bare config values, so it won't catch dynamically built strings, and blockers inspect the whole file conservatively.

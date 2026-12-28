@@ -7,9 +7,9 @@ Attach a PNG render or screenshot of `docs/demo.svg` with each launch post.
 **Post 1/3:**
 OpenAI shuts down `gpt-4o` and `gpt-4.1` on Jan 14 (`claude-opus-4-5` follows on Jan 22).
 
-We scanned 28 active public GitHub repos (>=500 stars) using these SDKs:
+We scanned 28 active public GitHub repos (>=500 stars) matching `openai` or `anthropic` in README, description, or topics:
 - 28.6% (8/28) had retiring model IDs in non-test files
-- 41.9% of matched calls (103/246) had parameters the replacement model rejects
+- 103 of 246 matches (41.9%; 139 of 246 are in tests or fixtures) were in files that also use a parameter the replacement may reject
 
 I built `deadcall` to catch them before prod breaks: https://github.com/Joaquincuevas/deadcall
 
@@ -47,9 +47,9 @@ OpenAI shuts down `gpt-4o` and `gpt-4.1` on January 14, and Anthropic retires `c
 
 Model IDs tend to hide in `.env` files, YAML configs, CI scripts, and older services until production starts returning 404s. Worse, swapping the model string blindly often causes immediate HTTP 400s — for example, `gpt-6-luna` rejects `temperature`, `top_p`, `logprobs`, and `max_tokens` under its default reasoning effort, and `claude-opus-5-6` rejects sampling parameters and legacy `budget_tokens`.
 
-To see how common this is, I scanned 28 active public GitHub repositories (>=500 stars, <=50 MB, pushed since June 2025) matching `openai` or `anthropic`:
+To see how common this is, I scanned 28 active public GitHub repositories (>=500 stars, <=50 MB, pushed since June 2025) matching `openai` or `anthropic` in README, description, or topics:
 - 8 of 28 repos (28.6%) still referenced retiring models outside test files (6 of 28 for `gpt-4o`/`gpt-4.1` alone).
-- 103 of 246 findings (41.9%) were in files with parameters that the replacement model rejects.
+- 103 of 246 matches (41.9%; 139 of 246 are in tests or fixtures) were in files that also use a parameter the replacement may reject.
 
 I just open-sourced **deadcall** (MIT) — an open YAML retirement registry, local CLI, and GitHub Action. It scans your repo offline with no API key, fails CI before a shutdown date hits, and refuses to auto-rewrite files with incompatible parameters.
 

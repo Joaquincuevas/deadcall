@@ -1,7 +1,7 @@
 ---
 title: "OpenAI shuts down gpt-4o and gpt-4.1 on Jan 14 — why blind find-and-replace breaks migrations"
 published: false
-description: "We scanned 28 active public repos for retiring LLM model IDs. 41.9% of matched calls sit in files with parameters the replacement model rejects."
+description: "We scanned 28 active public repos matching openai or anthropic in README, description, or topics. 103 of 246 matches (41.9%; 139 in tests or fixtures) were in files that also use a parameter the replacement may reject."
 tags: openai, anthropic, opensource, devops
 ---
 
@@ -18,11 +18,11 @@ Checking the official model docs before migrating surfaces real breaking changes
 
 ## What we found in 28 active public repos
 
-To measure how often this shows up in the wild, I wrote a reproducible script (`scripts/scan-public-repos.mjs` in [deadcall](https://github.com/Joaquincuevas/deadcall)) that shallow-clones active public GitHub repositories (`>=500` stars, `<=50 MB`, pushed since `2025-06-01`, non-fork, non-archived) matching `openai` or `anthropic`, and outputs only anonymized aggregate counts:
+To measure how often this shows up in the wild, I wrote a reproducible script (`scripts/scan-public-repos.mjs` in [deadcall](https://github.com/Joaquincuevas/deadcall)) that shallow-clones active public GitHub repositories (`>=500` stars, `<=50 MB`, pushed since `2025-06-01`, non-fork, non-archived) matching `openai` or `anthropic` in README, description, or topics, and outputs only anonymized aggregate counts:
 
-- **10 of 28 repos (35.7%)** had at least one retiring model reference (246 total findings).
-- **8 of 28 repos (28.6%)** had references **outside test files** (107 non-test findings), and **6 of 28 (21.4%)** had non-test `gpt-4o`/`gpt-4.1` references.
-- **103 of 246 findings (41.9%)** lived in files containing parameters that the replacement model rejects.
+- **10 of 28 repos (35.7%)** had at least one retiring model reference (246 total matches: 107 non-test, 139 in tests or fixtures).
+- **8 of 28 repos (28.6%)** had references **outside test files** (107 non-test matches), and **6 of 28 (21.4%)** had non-test `gpt-4o`/`gpt-4.1` references.
+- **103 of 246 matches (41.9%; 139 of 246 are in tests or fixtures)** were in files that also use a parameter the replacement may reject.
 
 To check for false positives, I manually reviewed a stratified sample of 30 findings (2 per model ID): 16 were live defaults, API calls, CI workflow requests, or user-facing model catalogs; 9 were test fixtures; 4 were model-family prefix checks (all flagged as blocked so `fix` would not touch them); and 0 were unrelated non-LLM strings.
 
