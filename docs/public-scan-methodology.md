@@ -32,7 +32,7 @@ Query filters: public, non-fork, non-archived repositories with `>= 500` stars, 
 | Repositories with a shutdown within 30 days | 9 / 28 (32.1%) |
 | Repositories with `DC-2027-0001` (`gpt-4o`/`gpt-4.1`, shuts down `2027-01-14`) | 8 / 28 (28.6%) total; 6 / 28 (21.4%) non-test |
 | Total findings | 246 (107 non-test, 139 in test/fixture paths) |
-| Safe to auto-fix vs blocked by incompatible parameters | 140 auto-fixable, 103 blocked (41.9%), 3 manual-only |
+| Auto-fixable vs blocked (file-level parameter check) | 140 auto-fixable, 103 of 246 matches (41.9%; 139 of 246 are in tests or fixtures) in files that also use a parameter the replacement may reject, 3 manual-only |
 
 ## Manual sample review (false-positive check)
 
