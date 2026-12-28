@@ -74,3 +74,26 @@ test('DC-2027-0001 blocks parameters rejected by gpt-6-luna', () => {
     'client.responses.create({"model": "gpt-6-luna", "tools": []})\n',
   );
 });
+
+test('DC-2026-0001 blocks parameters rejected by gpt-6.2-sol', () => {
+  for (const snippet of [
+    'create(model="gpt-5", reasoning_effort="none")\n',
+    'create(model="gpt-5", reasoning_effort="minimal")\n',
+    'create(model="gpt-5", temperature=0.5)\n',
+    'create(model="o3", top_p=0.9)\n',
+    'create(model="gpt-5", logprobs=True)\n',
+    'create(model="gpt-5", max_tokens=512)\n',
+    'chat.completions.create(model="gpt-5", tools=[])\n',
+    'params["tools"] = []\nchat.completions.create(model="gpt-5", **params)\n',
+  ]) {
+    const path = file(snippet);
+    assert.equal(run(['fix', path], quiet), 1, snippet);
+    assert.equal(readFileSync(path, 'utf8'), snippet, snippet);
+  }
+  const responsesTools = file('client.responses.create(model="gpt-5", tools=[])\n');
+  assert.equal(run(['fix', responsesTools], quiet), 0);
+  assert.equal(
+    readFileSync(responsesTools, 'utf8'),
+    'client.responses.create(model="gpt-6.2-sol", tools=[])\n',
+  );
+});
