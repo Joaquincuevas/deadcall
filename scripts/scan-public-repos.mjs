@@ -30,7 +30,7 @@ function discoverRepos({ limit, minStars, maxSizeKb, pushedAfter }) {
   const seen = new Set();
   const repos = [];
   for (const base of QUERIES) {
-    const q = `${base} stars:>=${minStars} size:<=${maxSizeKb} pushed:>=${pushedAfter} fork:false archived:false`;
+    const q = `${base} is:public stars:>=${minStars} size:<=${maxSizeKb} pushed:>=${pushedAfter} fork:false archived:false`;
     const perPage = Math.min(limit, 100);
     const out = execFileSync(
       'gh',
@@ -69,7 +69,8 @@ function classifyExt(file) {
 }
 
 function isTestPath(file) {
-  return /(^|\/)(tests?|__tests__|fixtures?|mocks?)(\/|$)|(\.|_)(test|spec)\./i.test(file);
+  const normalized = file.replaceAll('\\', '/');
+  return /(^|\/)(tests?|__tests__|fixtures?|mocks?)(\/|$)|(^|\/)test_[^/]+\.|(\.|_)(test|spec)\./i.test(normalized);
 }
 
 function daysUntil(shutdown, today) {
@@ -182,7 +183,7 @@ function main() {
       let hasWithin30d = false;
 
       for (const f of findings) {
-        const relPath = relative(dir, f.path);
+        const relPath = relative(dir, f.path).replaceAll('\\', '/');
         const inTest = isTestPath(relPath);
         stats.totals.total_findings += 1;
         if (inTest) {
