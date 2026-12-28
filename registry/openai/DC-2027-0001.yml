@@ -16,9 +16,14 @@ match:
     - gpt-4.1-mini
     - gpt-4.1-mini-2025-04-14
 blockers:
-  - pattern: '\btools\b\s*[=:]'
-    unless: 'reasoning_effort\s*["\x27]?\s*[=:]\s*["\x27]none'
-    message: "Chat Completions on the new model supports function calling only with reasoning_effort set to none."
+  - pattern: '\btools\b["\x27]?\s*[=:]'
+    unless: 'responses\.create|/v1/responses|\breasoning_effort["\x27]?\s*[=:]\s*["\x27]none["\x27]|\breasoning["\x27]?\s*[=:]\s*\{[^}]*\beffort["\x27]?\s*[=:]\s*["\x27]none["\x27]'
+    message: "Chat Completions on gpt-6-luna supports function calling only with reasoning_effort set to none (or use the Responses API)."
+  - pattern: '\b(temperature|top_p|logprobs|top_logprobs)\b["\x27]?\s*[=:]'
+    unless: '\breasoning_effort["\x27]?\s*[=:]\s*["\x27]none["\x27]|\breasoning["\x27]?\s*[=:]\s*\{[^}]*\beffort["\x27]?\s*[=:]\s*["\x27]none["\x27]'
+    message: "gpt-6-luna defaults to medium reasoning effort and rejects temperature, top_p, logprobs and top_logprobs unless reasoning_effort is none."
+  - pattern: '\bmax_tokens\b["\x27]?\s*[=:]'
+    message: "max_tokens is deprecated and rejected by reasoning models. Use max_completion_tokens (Chat Completions) or max_output_tokens (Responses)."
 test:
   before: |
     model = "gpt-4o"
