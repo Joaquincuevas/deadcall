@@ -18,13 +18,13 @@ API providers retire models on fixed dates (for example, OpenAI shuts down `gpt-
 Requires Node 20+.
 
 ```bash
-([ -d /tmp/deadcall ] || git clone --depth 1 https://github.com/Joaquincuevas/deadcall /tmp/deadcall) && npm --prefix /tmp/deadcall install --omit=dev --silent && node /tmp/deadcall/bin/deadcall.js check .
+d=$(mktemp -d) && git clone --depth 1 https://github.com/Joaquincuevas/deadcall "$d" && npm --prefix "$d" install --omit=dev --silent && node "$d/bin/deadcall.js" check .
 ```
 
 To rewrite calls that are safe to migrate automatically (leaving any file with incompatible parameters untouched and explaining why):
 
 ```bash
-node /tmp/deadcall/bin/deadcall.js fix .
+node "$d/bin/deadcall.js" fix .
 ```
 
 A replacement model can still behave differently. Always review the diff and run your tests.
