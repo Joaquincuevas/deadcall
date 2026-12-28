@@ -47,3 +47,23 @@ test('--fail-within controls the exit code', () => {
   assert.equal(run([path, '--today', '2026-12-01', '--fail-within', '10'], quiet), 0);
   assert.equal(run([path, '--today', '2027-01-10', '--fail-within', '10'], quiet), 1);
 });
+
+test('DC-2027-0001 blocks parameters rejected by gpt-6-luna', () => {
+  for (const snippet of [
+    'create(model="gpt-4o", temperature=0.7)\n',
+    'create(model="gpt-4o", top_p=0.9)\n',
+    'create(model="gpt-4o", logprobs=True)\n',
+    'create(model="gpt-4o", max_tokens=256)\n',
+    '{"model": "gpt-4o", "tools": []}\n',
+  ]) {
+    const path = file(snippet);
+    assert.equal(run(['fix', path], quiet), 1, snippet);
+    assert.equal(readFileSync(path, 'utf8'), snippet, snippet);
+  }
+  const safe = file('create(model="gpt-4o", reasoning_effort="none", temperature=0.7)\n');
+  assert.equal(run(['fix', safe], quiet), 0);
+  assert.equal(
+    readFileSync(safe, 'utf8'),
+    'create(model="gpt-6-luna", reasoning_effort="none", temperature=0.7)\n',
+  );
+});
