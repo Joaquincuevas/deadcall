@@ -1,0 +1,22 @@
+id: DC-2027-0003
+provider: anthropic
+shutdown: 2027-01-22
+source: https://platform.claude.com/docs/en/about-claude/model-deprecations
+verified: 2026-12-28
+replacement: claude-opus-5-6
+match:
+  models:
+    - claude-opus-4-5
+    - claude-opus-4-5-20251101
+blockers:
+  - pattern: '\b(temperature|top_p|top_k|topP|topK)\b["\x27]?\s*[=:]'
+    message: "Sampling parameters return a 400 error on the replacement. Remove them."
+  - pattern: '\bbudget_tokens\b'
+    message: "Thinking budgets return a 400 error. Use adaptive thinking and effort."
+  - pattern: '\btool_choice\b[\s\S]{0,60}?["\x27](any|tool)["\x27]'
+    message: "Forced tool use returns a 400 error. Use tool_choice auto."
+test:
+  before: |
+    model = "claude-opus-4-5"
+  after: |
+    model = "claude-opus-5-6"

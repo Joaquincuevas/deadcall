@@ -1,0 +1,26 @@
+id: DC-2027-0001
+provider: openai
+shutdown: 2027-01-14
+source: https://developers.openai.com/api/docs/deprecations
+verified: 2026-12-28
+replacement: gpt-6-luna
+match:
+  models:
+    - gpt-4o
+    - gpt-4o-2024-08-06
+    - gpt-4o-2024-11-20
+    - gpt-4o-mini
+    - gpt-4o-mini-2024-07-18
+    - gpt-4.1
+    - gpt-4.1-2025-04-14
+    - gpt-4.1-mini
+    - gpt-4.1-mini-2025-04-14
+blockers:
+  - pattern: '\btools\b\s*[=:]'
+    unless: 'reasoning_effort\s*["\x27]?\s*[=:]\s*["\x27]none'
+    message: "Chat Completions on the new model supports function calling only with reasoning_effort set to none."
+test:
+  before: |
+    model = "gpt-4o"
+  after: |
+    model = "gpt-6-luna"

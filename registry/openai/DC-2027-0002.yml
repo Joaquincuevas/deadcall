@@ -1,0 +1,18 @@
+id: DC-2027-0002
+provider: openai
+shutdown: 2027-02-26
+source: https://developers.openai.com/api/docs/deprecations
+verified: 2026-12-28
+replacement: null
+match:
+  models:
+    - whisper-1
+    - gpt-4o-transcribe
+    - gpt-4o-mini-transcribe
+    - gpt-4o-mini-transcribe-2025-12-15
+    - gpt-4o-transcribe-diarize
+test:
+  before: |
+    model = "whisper-1"
+  after: |
+    model = "whisper-1"

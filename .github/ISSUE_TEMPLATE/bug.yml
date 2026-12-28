@@ -1,0 +1,10 @@
+name: Bug
+description: A false positive, a missed call or a bad fix
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: Smallest code that reproduces it }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: What you expected and what happened }
+    validations: { required: true }

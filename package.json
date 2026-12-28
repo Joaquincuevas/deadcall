@@ -1,0 +1,15 @@
+{
+  "name": "deadcall",
+  "version": "0.1.0",
+  "description": "Find and fix the API calls that are about to die.",
+  "type": "module",
+  "bin": { "deadcall": "bin/deadcall.js" },
+  "files": ["bin", "src", "registry"],
+  "scripts": { "test": "node --test" },
+  "engines": { "node": ">=20" },
+  "license": "MIT",
+  "author": "Joaquin Cuevas",
+  "repository": { "type": "git", "url": "git+https://github.com/Joaquincuevas/deadcall.git" },
+  "keywords": ["deprecation", "llm", "openai", "anthropic", "migration", "cli"],
+  "dependencies": { "yaml": "^2.5.0" }
+}

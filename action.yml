@@ -1,0 +1,19 @@
+name: deadcall
+description: Fail a build that still calls an API with a shutdown date.
+inputs:
+  path:
+    description: Directory to scan
+    default: .
+  fail-within:
+    description: Fail only for shutdowns this many days away or closer
+    default: '30'
+runs:
+  using: composite
+  steps:
+    - run: npm ci --omit=dev --silent --prefix "$GITHUB_ACTION_PATH"
+      shell: bash
+    - run: node "$GITHUB_ACTION_PATH/bin/deadcall.js" check "$SCAN_PATH" --fail-within "$FAIL_WITHIN"
+      shell: bash
+      env:
+        SCAN_PATH: ${{ inputs.path }}
+        FAIL_WITHIN: ${{ inputs.fail-within }}

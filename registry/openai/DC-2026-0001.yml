@@ -1,0 +1,17 @@
+id: DC-2026-0001
+provider: openai
+shutdown: 2026-12-11
+source: https://developers.openai.com/api/docs/deprecations
+verified: 2026-12-28
+replacement: gpt-6.2-sol
+match:
+  models:
+    - gpt-5
+    - gpt-5-2025-08-07
+    - o3
+    - o3-2025-04-16
+test:
+  before: |
+    model = "gpt-5"
+  after: |
+    model = "gpt-6.2-sol"

@@ -1,0 +1,13 @@
+name: New retirement
+description: An API or model with a shutdown date that deadcall misses
+labels: [registry]
+body:
+  - type: input
+    attributes: { label: Official source URL }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Shutdown date (YYYY-MM-DD) }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Model or endpoint IDs, and the recommended replacement }
+    validations: { required: true }

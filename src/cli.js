@@ -1,0 +1,79 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { parseArgs } from 'node:util';
+import { loadRegistry } from './registry.js';
+import { scanPath } from './scan.js';
+import { fixText, isFixable } from './fix.js';
+
+const HELP = `deadcall: find and fix the API calls that are about to die.
+
+Usage:
+  deadcall [check] [path]   list calls with a shutdown date
+  deadcall fix [path]       rewrite the ones that are safe to rewrite
+
+Options:
+  --fail-within <days>   check: exit 1 only for shutdowns this close or past (default: any)
+  --today <YYYY-MM-DD>   override today's date
+  -h, --help
+`;
+
+export const daysUntil = (date, today) => Math.round((Date.parse(date) - Date.parse(today)) / 86_400_000);
+
+function describe(days) {
+  if (days < 0) return `shut down ${-days} days ago`;
+  return days === 0 ? 'shuts down today' : `shuts down in ${days} days`;
+}
+
+export function run(argv, out = console.log) {
+  let values, positionals;
+  try {
+    ({ values, positionals } = parseArgs({
+      args: argv,
+      allowPositionals: true,
+      options: {
+        'fail-within': { type: 'string' },
+        today: { type: 'string' },
+        help: { type: 'boolean', short: 'h' },
+      },
+    }));
+  } catch (e) {
+    out(e.message);
+    return 2;
+  }
+  if (values.help) return out(HELP), 0;
+
+  const command = ['check', 'fix'].includes(positionals[0]) ? positionals.shift() : 'check';
+  const today = values.today ?? new Date().toISOString().slice(0, 10);
+  const within = values['fail-within'] === undefined ? Infinity : Number(values['fail-within']);
+  if (Number.isNaN(Date.parse(today)) || Number.isNaN(within) || positionals.length > 1) {
+    return out(HELP), 2;
+  }
+
+  let findings;
+  try {
+    findings = scanPath(positionals[0] ?? '.', loadRegistry());
+  } catch (e) {
+    out(e.message);
+    return 2;
+  }
+  if (findings.length === 0) return out('No dying calls found.'), 0;
+
+  for (const f of findings) {
+    const days = daysUntil(f.record.shutdown, today);
+    out(`✗ ${f.record.id}  ${f.model} ${describe(days)} (${f.record.shutdown})`);
+    out(`  ${f.path}:${f.line} → ${f.record.replacement ?? 'no automatic replacement'}`);
+    for (const b of f.blockers) out(`  ! ${b.message}`);
+    out(`  ${f.record.source}`);
+  }
+
+  if (command === 'fix') {
+    const fixable = findings.filter(isFixable);
+    for (const path of new Set(fixable.map((f) => f.path))) {
+      const text = readFileSync(path, 'utf8');
+      writeFileSync(path, fixText(text, fixable.filter((f) => f.path === path)));
+    }
+    const left = findings.length - fixable.length;
+    out(`\nRewrote ${fixable.length} call(s). ${left} need a manual change. Review the diff and run your tests.`);
+    return left ? 1 : 0;
+  }
+  return findings.some((f) => daysUntil(f.record.shutdown, today) <= within) ? 1 : 0;
+}
