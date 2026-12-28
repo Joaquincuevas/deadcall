@@ -47,3 +47,11 @@ test('--fail-within controls the exit code', () => {
   assert.equal(run([path, '--today', '2026-12-01', '--fail-within', '10'], quiet), 0);
   assert.equal(run([path, '--today', '2027-01-10', '--fail-within', '10'], quiet), 1);
 });
+
+test('rejects empty --fail-within and non-ISO --today', () => {
+  const path = file('m = "gpt-4o"\n');
+  assert.equal(run([path, '--fail-within', ''], quiet), 2);
+  assert.equal(run([path, '--fail-within', '   '], quiet), 2);
+  assert.equal(run([path, '--today', '2026-1-1'], quiet), 2);
+  assert.equal(run([path, '--today', '2026-02-30'], quiet), 2);
+});
