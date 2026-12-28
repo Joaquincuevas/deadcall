@@ -55,6 +55,7 @@ test('DC-2027-0001 blocks parameters rejected by gpt-6-luna', () => {
     'create(model="gpt-4o", logprobs=True)\n',
     'create(model="gpt-4o", max_tokens=256)\n',
     '{"model": "gpt-4o", "tools": []}\n',
+    'task = {"effort": "none"}\ncreate(model="gpt-4o", temperature=0.7)\n',
   ]) {
     const path = file(snippet);
     assert.equal(run(['fix', path], quiet), 1, snippet);
@@ -65,5 +66,11 @@ test('DC-2027-0001 blocks parameters rejected by gpt-6-luna', () => {
   assert.equal(
     readFileSync(safe, 'utf8'),
     'create(model="gpt-6-luna", reasoning_effort="none", temperature=0.7)\n',
+  );
+  const responsesTools = file('client.responses.create({"model": "gpt-4o", "tools": []})\n');
+  assert.equal(run(['fix', responsesTools], quiet), 0);
+  assert.equal(
+    readFileSync(responsesTools, 'utf8'),
+    'client.responses.create({"model": "gpt-6-luna", "tools": []})\n',
   );
 });
