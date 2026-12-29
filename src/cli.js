@@ -59,15 +59,22 @@ export function run(argv, out = console.log) {
     out(e.message);
     return 2;
   }
-  if (findings.length === 0) return out('No dying calls found.'), 0;
+  const calls = findings.filter((f) => f.confidence === 'high');
+  const mentions = findings.filter((f) => f.confidence === 'low');
+  if (calls.length === 0) out('No dying calls found.');
 
-  for (const f of findings) {
+  for (const f of calls) {
     const days = daysUntil(f.record.shutdown, today);
     out(`✗ ${f.record.id}  ${f.model} ${describe(days)} (${f.record.shutdown})`);
     out(`  ${f.path}:${f.line} → ${f.record.replacement ?? 'no automatic replacement'}`);
     for (const b of f.blockers) out(`  ! ${b.message}`);
     out(`  ${f.record.source}`);
   }
+  if (mentions.length) {
+    out(`\n${mentions.length} possible mention(s), no evidence they reach a call. Check by hand; fix skips them:`);
+    for (const f of mentions) out(`  ? ${f.path}:${f.line}  ${f.model} (${f.record.shutdown})`);
+  }
+  if (findings.length === 0) return 0;
 
   if (command === 'fix') {
     const fixable = findings.filter(isFixable);
@@ -75,9 +82,9 @@ export function run(argv, out = console.log) {
       const text = readFileSync(path, 'utf8');
       writeFileSync(path, fixText(text, fixable.filter((f) => f.path === path)));
     }
-    const left = findings.length - fixable.length;
+    const left = calls.length - fixable.length;
     out(`\nRewrote ${fixable.length} call(s). ${left} need a manual change. Review the diff and run your tests.`);
     return left ? 1 : 0;
   }
-  return findings.some((f) => daysUntil(f.record.shutdown, today) <= within) ? 1 : 0;
+  return calls.some((f) => daysUntil(f.record.shutdown, today) <= within) ? 1 : 0;
 }

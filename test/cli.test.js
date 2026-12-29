@@ -30,9 +30,9 @@ function file(text) {
 const quiet = () => {};
 
 test('fix rewrites a safe call and keeps the rest of the file', () => {
-  const path = file('a = "gpt-4o"; b = "gpt-4o"\r\nkeep = 1\r\n');
+  const path = file('model = "gpt-4o"; fallback_model = "gpt-4o"\r\nkeep = 1\r\n');
   assert.equal(run(['fix', path], quiet), 0);
-  assert.equal(readFileSync(path, 'utf8'), 'a = "gpt-6-luna"; b = "gpt-6-luna"\r\nkeep = 1\r\n');
+  assert.equal(readFileSync(path, 'utf8'), 'model = "gpt-6-luna"; fallback_model = "gpt-6-luna"\r\nkeep = 1\r\n');
 });
 
 test('fix leaves a file alone when a parameter would break', () => {
@@ -43,7 +43,7 @@ test('fix leaves a file alone when a parameter would break', () => {
 });
 
 test('--fail-within controls the exit code', () => {
-  const path = file('m = "gpt-4o"\n');
+  const path = file('model = "gpt-4o"\n');
   assert.equal(run([path, '--today', '2026-12-01', '--fail-within', '10'], quiet), 0);
   assert.equal(run([path, '--today', '2027-01-10', '--fail-within', '10'], quiet), 1);
 });
@@ -99,7 +99,7 @@ test('DC-2026-0001 blocks parameters rejected by gpt-6.2-sol', () => {
 });
 
 test('rejects empty --fail-within and non-ISO --today', () => {
-  const path = file('m = "gpt-4o"\n');
+  const path = file('model = "gpt-4o"\n');
   assert.equal(run([path, '--fail-within', ''], quiet), 2);
   assert.equal(run([path, '--fail-within', '   '], quiet), 2);
   assert.equal(run([path, '--today', '2026-1-1'], quiet), 2);

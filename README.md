@@ -54,6 +54,7 @@ Fail CI when a codebase calls a model shutting down within 30 days (set `fail-wi
 
 - Matches exact model IDs in quoted strings, plus bare values in config files (`.env`, `.yml`, `.yaml`, `.toml`, `.ini`).
 - Reports names the code can actually send. Comments, docstrings, lists, lookup tables, name comparisons, price catalogs and test files are skipped; pass a test file directly to scan it.
+- A call needs evidence: the name is assigned to something like `model`, or passed to a known SDK call. Anything else, including docs, examples and migrations, is listed as a possible mention that `fix` never rewrites and that does not fail the check.
 - Does not follow model IDs built dynamically at runtime.
 - Parameter blockers inspect the whole file, so they can warn conservatively when a file mixes endpoints or configs.
 - Shutdown dates apply to each provider's own API, not to Bedrock, Vertex, or Azure.
