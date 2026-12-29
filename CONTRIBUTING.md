@@ -2,7 +2,7 @@
 
 Thanks for helping. First-time contributors are welcome.
 
-## Setup
+## Setup (local)
 
 Node 20 or newer.
 
@@ -11,16 +11,26 @@ npm install
 npm test
 ```
 
+## No local setup (GitHub web editor)
+
+You can add a retirement record right from your browser without installing Node or Git:
+
+1. Open the provider folder on GitHub (for example, `registry/openai/`).
+2. Click **Add file -> Create new file** (GitHub automatically forks the repo for you).
+3. Name the file with the exact ID from the issue (for example, `DC-2027-0008.yml`) and paste your YAML record.
+4. Click **Commit changes...** and open a pull request. GitHub Actions CI runs `npm test` automatically on your pull request.
+
 ## Add a retirement
 
-1. Create `registry/<provider>/DC-<shutdown year>-<next number>.yml`. Follow
-   [docs/record-format.md](docs/record-format.md).
+1. Create `registry/<provider>/<ID>.yml` using the exact ID assigned in the issue (for example, `DC-2027-0008.yml`), or `DC-<shutdown year>-<next number>.yml` if you are opening a new retirement without an issue. Follow [docs/record-format.md](docs/record-format.md).
 2. `source` must be the provider's **official** page. Open it and copy the date
    and model IDs from it. Set `verified` to the day you checked.
 3. Set `replacement: null` if there is no one-to-one replacement.
 4. Check what else breaks besides the name, and add it as a `blockers` entry
    with a link to the official guide in your pull request.
-5. Add the row to the table in the README and run `npm test`.
+5. Run `npm test` (or let CI run it if you used the GitHub web editor).
+
+Please don't edit `README.md`; maintainers add the table row after the merge, so parallel pull requests don't conflict.
 
 ## Rules
 
