@@ -47,10 +47,10 @@ function discoverRepos({ limit, maxRepos, minStars, maxSizeKb, pushedAfter, excl
   const repos = [];
   for (const base of QUERIES) {
     const q = `${base} is:public stars:>=${minStars} size:<=${maxSizeKb} pushed:>=${pushedAfter} fork:false archived:false`;
+    const perPage = Math.min(100, limit);
     let fetched = 0;
     let page = 1;
     while (fetched < limit) {
-      const perPage = Math.min(100, limit - fetched);
       const out = execFileSync(
         'gh',
         [
@@ -66,8 +66,9 @@ function discoverRepos({ limit, maxRepos, minStars, maxSizeKb, pushedAfter, excl
         ],
         { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
       );
-      const lines = out.split('\n').filter((l) => l.trim());
-      if (lines.length === 0) break;
+      const allLines = out.split('\n').filter((l) => l.trim());
+      if (allLines.length === 0) break;
+      const lines = allLines.slice(0, limit - fetched);
       for (const line of lines) {
         const [fullName, cloneUrl, stars, pushedAt] = line.split('\t');
         const key = (fullName || '').toLowerCase();
@@ -81,7 +82,7 @@ function discoverRepos({ limit, maxRepos, minStars, maxSizeKb, pushedAfter, excl
         });
       }
       fetched += lines.length;
-      if (lines.length < perPage) break;
+      if (allLines.length < perPage) break;
       page += 1;
     }
   }
