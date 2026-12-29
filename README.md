@@ -67,6 +67,8 @@ Adding a retirement is **one YAML file** and takes about 10 minutes — no JavaS
 
 See [ROADMAP.md](ROADMAP.md) for what comes next.
 
+If `deadcall` helped you catch a retiring model before it broke production, consider starring the repository so others can find it.
+
 ## License
 
 [MIT](LICENSE)
