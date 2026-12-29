@@ -1,4 +1,4 @@
-# deadcall
+<h1 align="center"><img src="docs/logo.svg" alt="deadcall" width="480"></h1>
 
 **Find and fix API calls before their shutdown date breaks production.**
 

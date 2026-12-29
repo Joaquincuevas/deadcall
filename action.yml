@@ -1,5 +1,8 @@
 name: deadcall
 description: Fail a build that still calls an API with a shutdown date.
+branding:
+  icon: clock
+  color: red
 inputs:
   path:
     description: Directory to scan
