@@ -1,0 +1,17 @@
+name: deadcall
+desc: Open YAML registry, CLI, and GitHub Action that finds and safely migrates API calls with a shutdown date (OpenAI, Anthropic, Gemini).
+site: https://github.com/Joaquincuevas/deadcall
+tags:
+  - nodejs
+  - javascript
+  - cli
+  - github-actions
+  - yaml
+  - llm
+  - static-analysis
+upforgrabs:
+  name: good first issue
+  link: https://github.com/Joaquincuevas/deadcall/labels/good%20first%20issue
+stats:
+  issue-count: 10
+  last-updated: '2026-12-28T00:00:00Z'

@@ -1,0 +1,118 @@
+From eb17bd2eff9eb8f0f4b794a0d9dfe0f07f6aba4e Mon Sep 17 00:00:00 2001
+From: Joaquin Cuevas <104908303+Joaquincuevas@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 17:05:31 +0000
+Subject: [PATCH] fix: migrate default gpt-4o model to gpt-6-luna and handle
+ reasoning params
+
+---
+ backend/llm_client.py           | 18 ++++++++++++++++--
+ backend/summarizer.py           |  2 +-
+ backend/translator.py           |  2 +-
+ tests/test_empty_llm_content.py | 24 ++++++++++++++++++++++++
+ 4 files changed, 42 insertions(+), 4 deletions(-)
+
+diff --git a/backend/llm_client.py b/backend/llm_client.py
+index 818ec79..4d8eb15 100644
+--- a/backend/llm_client.py
++++ b/backend/llm_client.py
+@@ -23,6 +23,9 @@ def answer_text(content):
+     return text
+ 
+ 
++_REASONING_PREFIXES = ("o1", "o3", "o4", "gpt-5", "gpt-6")
++
++
+ async def complete_text(client, *, model: str, messages: list, max_tokens: int, temperature: float) -> str:
+     """调用 chat/completions 并返回非空正文；两次都为空时抛出 EmptyLLMResponse。
+ 
+@@ -34,13 +37,24 @@ async def complete_text(client, *, model: str, messages: list, max_tokens: int,
+     """
+     tokens = max_tokens
+     finish_reason = None
++    is_luna = model.startswith("gpt-6-luna")
++    is_reasoning = model.startswith(_REASONING_PREFIXES)
+     for attempt in (1, 2):
++        if is_luna:
++            params = {
++                "max_completion_tokens": tokens,
++                "reasoning_effort": "none",
++                "temperature": temperature,
++            }
++        elif is_reasoning:
++            params = {"max_completion_tokens": tokens}
++        else:
++            params = {"max_tokens": tokens, "temperature": temperature}
+         response = await asyncio.to_thread(
+             client.chat.completions.create,
+             model=model,
+             messages=messages,
+-            max_tokens=tokens,
+-            temperature=temperature,
++            **params,
+         )
+         choice = response.choices[0]
+         content = answer_text(choice.message.content)
+diff --git a/backend/summarizer.py b/backend/summarizer.py
+index dc20f41..454bea5 100644
+--- a/backend/summarizer.py
++++ b/backend/summarizer.py
+@@ -21,7 +21,7 @@ class Summarizer:
+         self.local = config.local
+         self.client = config.client()
+         self.fast_model = config.model or "gpt-3.5-turbo"
+-        self.advanced_model = config.model or "gpt-4o"
++        self.advanced_model = config.model or "gpt-6-luna"
+ 
+         # 支持的语言映射
+         self.language_map = {
+diff --git a/backend/translator.py b/backend/translator.py
+index c68d2cb..76b46a5 100644
+--- a/backend/translator.py
++++ b/backend/translator.py
+@@ -23,7 +23,7 @@ class Translator:
+         config = config or resolve(base_url=base_url, api_key=api_key, model=model)
+         self.local = config.local
+         self.client = config.client()
+-        self._translation_model = config.model or os.getenv("OPENAI_TRANSLATION_MODEL", "gpt-4o")
++        self._translation_model = config.model or os.getenv("OPENAI_TRANSLATION_MODEL", "gpt-6-luna")
+ 
+         self.language_map = {
+             "zh": "中文（简体）",
+diff --git a/tests/test_empty_llm_content.py b/tests/test_empty_llm_content.py
+index db43363..d94bbcb 100644
+--- a/tests/test_empty_llm_content.py
++++ b/tests/test_empty_llm_content.py
+@@ -97,6 +97,30 @@ class CompleteTextTests(unittest.TestCase):
+             self.call(client)
+         self.assertEqual(len(client.calls), 2)
+ 
++    def test_gpt_6_luna_uses_reasoning_effort_none_and_max_completion_tokens(self):
++        client = ScriptedClient(reply("answer"))
++        result = asyncio.run(complete_text(
++            client, model="gpt-6-luna", messages=[{"role": "user", "content": "hi"}],
++            max_tokens=1000, temperature=0.3,
++        ))
++        self.assertEqual(result, "answer")
++        self.assertEqual(client.calls[0]["max_completion_tokens"], 1000)
++        self.assertEqual(client.calls[0]["reasoning_effort"], "none")
++        self.assertEqual(client.calls[0]["temperature"], 0.3)
++        self.assertNotIn("max_tokens", client.calls[0])
++
++    def test_other_gpt_6_models_omit_reasoning_effort_none_and_temperature(self):
++        client = ScriptedClient(reply("answer"))
++        result = asyncio.run(complete_text(
++            client, model="gpt-6.2-sol", messages=[{"role": "user", "content": "hi"}],
++            max_tokens=1000, temperature=0.3,
++        ))
++        self.assertEqual(result, "answer")
++        self.assertEqual(client.calls[0]["max_completion_tokens"], 1000)
++        self.assertNotIn("reasoning_effort", client.calls[0])
++        self.assertNotIn("temperature", client.calls[0])
++        self.assertNotIn("max_tokens", client.calls[0])
++
+ 
+     def test_slow_call_does_not_block_event_loop(self):
+         """A slow LLM call must not freeze SSE progress updates / status requests."""
+-- 
+2.56.1
+
