@@ -118,3 +118,44 @@ test('skips full-line comments and handles uppercase extensions', () => {
   assert.equal(isScannable('APP.PY'), true);
   assert.equal(isScannable('config.YAML'), true);
 });
+
+test('--format json prints findings with all fields and keeps exit codes', () => {
+  const path = file('m = "gpt-4o"\n');
+  const lines = [];
+  assert.equal(run(['check', path, '--format', 'json', '--today', '2026-12-01', '--fail-within', '10'], (s) => lines.push(s)), 0);
+  const findings = JSON.parse(lines.join('\n'));
+  assert.equal(findings.length, 1);
+  assert.deepEqual(Object.keys(findings[0]).sort(), ['blockers','column','daysUntil','id','line','model','path','provider','replacement','shutdown','source'].sort());
+  assert.equal(findings[0].id, 'DC-2027-0001');
+  assert.equal(findings[0].model, 'gpt-4o');
+  assert.equal(findings[0].line, 1);
+  assert.ok(findings[0].column >= 1);
+  assert.equal(run(['check', path, '--format', 'json', '--today', '2027-01-10', '--fail-within', '10'], quiet), 1);
+});
+
+test('--format sarif emits SARIF 2.1.0 with location, rule and help URI', () => {
+  const path = file('m = "gpt-4o"\n');
+  const lines = [];
+  assert.equal(run(['check', path, '--format', 'sarif', '--today', '2026-12-01'], (s) => lines.push(s)), 1);
+  const sarif = JSON.parse(lines.join('\n'));
+  assert.equal(sarif.version, '2.1.0');
+  const run0 = sarif.runs[0];
+  assert.equal(run0.results.length, 1);
+  assert.equal(run0.results[0].ruleId, 'DC-2027-0001');
+  const loc = run0.results[0].locations[0].physicalLocation;
+  assert.equal(loc.artifactLocation.uri, path);
+  assert.equal(loc.region.startLine, 1);
+  assert.ok(loc.region.startColumn >= 1);
+  assert.match(run0.tool.driver.rules[0].helpUri, /^https:/);
+});
+
+test('invalid --format exits 2 with usage; empty results stay machine-readable', () => {
+  const path = file('m = "gpt-4o"\n');
+  const lines = [];
+  assert.equal(run(['check', path, '--format', 'yaml'], (s) => lines.push(s)), 2);
+  assert.match(lines.join('\n'), /--format/);
+  const clean = file('m = "gpt-6-luna"\n');
+  const out = [];
+  assert.equal(run(['check', clean, '--format', 'json'], (s) => out.push(s)), 0);
+  assert.deepEqual(JSON.parse(out.join('\n')), []);
+});

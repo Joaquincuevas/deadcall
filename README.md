@@ -29,6 +29,8 @@ npx deadcall fix .
 
 A replacement model can still behave differently. Always review the diff and run your tests.
 
+For CI and scripting, `deadcall check --format json` prints findings as JSON and `--format sarif` emits SARIF 2.1.0 for GitHub Code Scanning. Exit codes (including `--fail-within`) are unchanged across formats.
+
 ## GitHub Action
 
 Fail CI when a codebase calls a model shutting down within 30 days (set `fail-within: ''` to fail on any scheduled shutdown):
