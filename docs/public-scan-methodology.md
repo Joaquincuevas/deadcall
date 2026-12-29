@@ -24,7 +24,9 @@ node scripts/scan-public-repos.mjs \
 
 Query filters: public, non-fork, non-archived repositories with `>= 500` stars, `<= 50,000 KB`, pushed since `2025-06-01`, matching `openai` or `anthropic` in README, description, or topics (deduplicated across queries).
 
-All counts below measure **string references** matched by the scanner, not verified API calls.
+- **Detector version measured**: both the 2026-12-28 baseline scan and the 2026-12-29 re-scan ran against `src/scan.js` at commit `eaf78f51f351432fac6277c5a8a3d5514228a27d` (`src/` unchanged since `42e8c402c5b57289232a6101b4c5545d18e916f5`).
+- **Pre-#32 caveat**: these numbers reflect detector behavior **prior to PR #32**, which changes detection. If #32 is merged, these totals will no longer describe the tool and must be re-measured on a different set of repositories.
+- All counts below measure **string references** matched by the scanner, not verified API calls.
 
 | Metric | Value |
 | --- | --- |
