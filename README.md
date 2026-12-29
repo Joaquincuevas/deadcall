@@ -72,6 +72,12 @@ See [ROADMAP.md](ROADMAP.md) for what comes next.
 
 If `deadcall` helped you catch a retiring model before it broke production, consider starring the repository so others can find it.
 
+## Contributors
+
+Thank you to everyone who has had a pull request merged:
+
+- [sarthakshetty94](https://github.com/sarthakshetty94): JSON and SARIF output ([#29](https://github.com/Joaquincuevas/deadcall/pull/29))
+
 ## License
 
 [MIT](LICENSE)
