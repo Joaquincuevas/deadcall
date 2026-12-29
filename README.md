@@ -15,16 +15,16 @@ API providers retire models on fixed dates (for example, OpenAI shuts down `gpt-
 
 ## Run it in one line
 
-Requires Node 20+.
+Requires Node 20+. In Windows PowerShell, use `npx.cmd` if running scripts is disabled.
 
 ```bash
-d=$(mktemp -d) && git clone --depth 1 https://github.com/Joaquincuevas/deadcall "$d" && npm --prefix "$d" install --omit=dev --silent && node "$d/bin/deadcall.js" check .
+npx github:Joaquincuevas/deadcall check .
 ```
 
 To rewrite calls that are safe to migrate automatically (leaving any file with incompatible parameters untouched and explaining why):
 
 ```bash
-d=$(mktemp -d) && git clone --depth 1 https://github.com/Joaquincuevas/deadcall "$d" && npm --prefix "$d" install --omit=dev --silent && node "$d/bin/deadcall.js" fix .
+npx github:Joaquincuevas/deadcall fix .
 ```
 
 A replacement model can still behave differently. Always review the diff and run your tests.
