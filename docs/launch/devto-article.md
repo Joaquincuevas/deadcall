@@ -24,7 +24,7 @@ To measure how often this shows up in the wild, I wrote a reproducible script (`
 - **8 of 28 repos (28.6%)** had references **outside test files** (107 non-test matches), and **6 of 28 (21.4%)** had non-test `gpt-4o`/`gpt-4.1` references.
 - **103 of 246 matches (41.9%; 139 of 246 are in tests or fixtures)** were in files that also use a parameter the replacement may reject.
 
-To check for false positives, I manually reviewed a stratified sample of 30 findings (2 per model ID): 16 were live defaults, API calls, CI workflow requests, or user-facing model catalogs; 9 were test fixtures; 4 were model-family prefix checks (all flagged as blocked so `fix` would not touch them); and 0 were unrelated non-LLM strings.
+To check for false positives, I manually reviewed a stratified sample of 30 findings (2 per model ID): 17 were live defaults, API calls, CI workflow requests, or user-facing model catalogs; 9 were test fixtures; 4 were model-family prefix checks (all flagged as blocked so `fix` would not touch them); and 0 were unrelated non-LLM strings.
 
 ## Catching shutdowns locally and in CI
 
