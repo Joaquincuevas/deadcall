@@ -38,7 +38,7 @@ Query filters: public, non-fork, non-archived repositories with `>= 500` stars, 
 
 A stratified sample of 30 findings (up to 2 per matched model ID) from `/tmp/deadcall-audit.jsonl` was reviewed by hand before deleting the local audit file:
 
-- **16 / 30**: live default models, direct API calls, CI workflow requests, or user-facing model catalogs.
+- **17 / 30**: live default models, direct API calls, CI workflow requests, or user-facing model catalogs.
 - **9 / 30**: test fixtures or test assertions referencing retiring model IDs.
 - **4 / 30**: model-family classification checks (for example `startswith("gpt-5")` or tuple markers for `"o3"`). All 4 were in files flagged as blocked, so `deadcall fix` would not rewrite them.
 - **0 / 30**: unrelated non-LLM false positives.
