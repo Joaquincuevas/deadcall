@@ -4,6 +4,9 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Changed
+- Fewer false positives: model names in comments, docstrings, lists, lookup tables, name comparisons, price catalogs and test files are no longer reported or rewritten.
+
 ## [0.1.0] - 2026-12-28
 
 ### Added

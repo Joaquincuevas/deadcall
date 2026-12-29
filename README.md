@@ -1,4 +1,4 @@
-# deadcall
+<h1 align="center"><img src="docs/logo.svg" alt="deadcall" width="480"></h1>
 
 **Find and fix API calls before their shutdown date breaks production.**
 
@@ -15,16 +15,16 @@ API providers retire models on fixed dates (for example, OpenAI shuts down `gpt-
 
 ## Run it in one line
 
-Requires Node 20+.
+Requires Node 20+. In Windows PowerShell, use `npx.cmd` if running scripts is disabled.
 
 ```bash
-d=$(mktemp -d) && git clone --depth 1 https://github.com/Joaquincuevas/deadcall "$d" && npm --prefix "$d" install --omit=dev --silent && node "$d/bin/deadcall.js" check .
+npx github:Joaquincuevas/deadcall check .
 ```
 
 To rewrite calls that are safe to migrate automatically (leaving any file with incompatible parameters untouched and explaining why):
 
 ```bash
-d=$(mktemp -d) && git clone --depth 1 https://github.com/Joaquincuevas/deadcall "$d" && npm --prefix "$d" install --omit=dev --silent && node "$d/bin/deadcall.js" fix .
+npx github:Joaquincuevas/deadcall fix .
 ```
 
 A replacement model can still behave differently. Always review the diff and run your tests.
@@ -52,7 +52,8 @@ Fail CI when a codebase calls a model shutting down within 30 days (set `fail-wi
 
 ## Limits
 
-- Matches exact model IDs in quoted strings (skipping full-line comments), plus bare values in config files (`.env`, `.yml`, `.yaml`, `.toml`, `.ini`).
+- Matches exact model IDs in quoted strings, plus bare values in config files (`.env`, `.yml`, `.yaml`, `.toml`, `.ini`).
+- Reports names the code can actually send. Comments, docstrings, lists, lookup tables, name comparisons, price catalogs and test files are skipped; pass a test file directly to scan it.
 - Does not follow model IDs built dynamically at runtime.
 - Parameter blockers inspect the whole file, so they can warn conservatively when a file mixes endpoints or configs.
 - Shutdown dates apply to each provider's own API, not to Bedrock, Vertex, or Azure.
@@ -66,6 +67,8 @@ Adding a retirement is **one YAML file** and takes about 10 minutes — no JavaS
 3. Run `npm test` and open a pull request.
 
 See [ROADMAP.md](ROADMAP.md) for what comes next.
+
+If `deadcall` helped you catch a retiring model before it broke production, consider starring the repository so others can find it.
 
 ## License
 

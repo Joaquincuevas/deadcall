@@ -106,12 +106,12 @@ test('rejects empty --fail-within and non-ISO --today', () => {
   assert.equal(run([path, '--today', '2026-02-30'], quiet), 2);
 });
 
-test('skips full-line comments and handles uppercase extensions and YAML lists', () => {
+test('skips full-line comments and handles uppercase extensions', () => {
   assert.equal(count('# model = "gpt-4o"', 'a.py'), 0);
   assert.equal(count('// model: "gpt-4o"', 'a.ts'), 0);
   assert.equal(count('# MODEL=gpt-4o', '.env'), 0);
   assert.equal(count('; model = gpt-4o', 'a.ini'), 0);
-  assert.equal(count('models:\n  - gpt-4o\n', 'config.YAML'), 1);
+  assert.equal(count('models:\n  - gpt-4o\n', 'config.YAML'), 0);
   assert.equal(count('model = gpt-4o ; prod', 'settings.ini'), 1);
   assert.equal(count('MODEL=gpt-4o;preview', '.env'), 0);
   assert.equal(count('models:\n  - gpt-4o#preview\n', 'config.yaml'), 0);

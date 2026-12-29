@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { basename, extname, join } from 'node:path';
+import { basename, extname, join, relative } from 'node:path';
+import { isCatalogPath, isMention, isTestPath, skeleton } from './context.js';
 
 const SKIP_DIRS = new Set(['.git', 'node_modules', 'dist', 'build', 'vendor', '.venv', 'venv', '__pycache__', '.next']);
 const JS = new Set(['.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx']);
@@ -20,7 +21,6 @@ export function isScannable(path) {
 function isCommentLine(line, path) {
   const trimmed = line.trimStart();
   const e = ext(path);
-  if (JS.has(e)) return trimmed.startsWith('//');
   if (e === '.ini') return trimmed.startsWith('#') || trimmed.startsWith(';');
   if (e === '.py' || CONFIG.has(e) || isEnv(basename(path))) return trimmed.startsWith('#');
   return false;
@@ -31,9 +31,8 @@ function pattern(model, path) {
   const id = escape(model);
   const e = ext(path);
   const quoted = `(?<=(["'\`]))${id}(?=\\1)`;
-  const prefix = e === '.yml' || e === '.yaml' ? '[:=][ \\t]*|^[ \\t]*-[ \\t]+' : '[:=][ \\t]*';
   const comment = e === '.ini' ? '[#;]' : '#';
-  const bare = `(?<=${prefix})${id}(?=(?:[ \\t]+${comment}.*)?[ \\t]*$)`;
+  const bare = `(?<=[:=][ \\t]*)${id}(?=(?:[ \\t]+${comment}.*)?[ \\t]*$)`;
   const config = CONFIG.has(e) || isEnv(basename(path));
   return new RegExp(config ? `${quoted}|${bare}` : quoted, 'g');
 }
@@ -48,13 +47,34 @@ function blockersFor(record, text) {
 export function scanText(text, path, records) {
   const findings = [];
   const lines = text.split(/\r?\n/);
+  const e = ext(path);
+  const isCode = CODE.has(e);
+  const code = isCode ? skeleton(text, e) : '';
+  const starts = [0];
+  for (const m of text.matchAll(/\n/g)) starts.push(m.index + 1);
+  // True when the name at this position is only mentioned, not used.
+  const skip = (line, i, m) => {
+    const quoted = /["'`]/.test(line[m.index - 1] ?? '');
+    if (!isCode) {
+      // A quoted list item or lookup key in a config file.
+      if (!quoted) return false;
+      const head = line.slice(0, m.index - 1);
+      const tail = line.slice(m.index + m[0].length + 1);
+      return /^\s*-\s*$|\[[^\]]*$/.test(head) || /^\s*:/.test(tail);
+    }
+    const open = starts[i] + m.index - 1;
+    if (code[open] === '\x01') return true; // comment or docstring
+    if (code[open] === '_') return false; // quoted inside another string
+    return isMention(code.replaceAll('\x01', ' '), open, open + m[0].length + 1);
+  };
   for (const record of records) {
     const blockers = blockersFor(record, text);
     for (const model of record.match.models) {
       const re = pattern(model, path);
       lines.forEach((line, i) => {
-        if (isCommentLine(line, path)) return;
+        if (!isCode && isCommentLine(line, path)) return;
         for (const m of line.matchAll(re)) {
+          if (skip(line, i, m)) continue;
           findings.push({ path, line: i + 1, column: m.index + 1, model, record, blockers });
         }
       });
@@ -72,8 +92,15 @@ export function walk(root) {
   });
 }
 
+// Tests and price catalogs name models without depending on them. A file passed directly is always scanned.
+function isIgnored(root, path) {
+  const rel = relative(root, path).replaceAll('\\', '/');
+  return rel !== '' && (isTestPath(rel) || isCatalogPath(rel, ext(path)));
+}
+
 export function scanPath(root, records) {
   return walk(root)
+    .filter((path) => !isIgnored(root, path))
     .filter((path) => statSync(path).size <= MAX_BYTES)
     .flatMap((path) => scanText(readFileSync(path, 'utf8'), path, records));
 }

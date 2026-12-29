@@ -35,7 +35,7 @@ I open-sourced [deadcall](https://github.com/Joaquincuevas/deadcall) (MIT) — a
 Run a one-line check against your repo:
 
 ```bash
-d=$(mktemp -d) && git clone --depth 1 https://github.com/Joaquincuevas/deadcall "$d" && npm --prefix "$d" install --omit=dev --silent && node "$d/bin/deadcall.js" check .
+npx github:Joaquincuevas/deadcall check .
 ```
 
 Or fail CI when a model is within 30 days of shutdown:
