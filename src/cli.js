@@ -60,7 +60,7 @@ export function toSarif(findings, today) {
         ruleId: f.id,
         level: 'warning',
         message: { text: `${f.model} ${describe(f.daysUntil)} (${f.shutdown})${f.replacement ? `; replacement: ${f.replacement}` : '; no automatic replacement'}` },
-        locations: [{ physicalLocation: { artifactLocation: { uri: f.path }, region: { startLine: f.line, startColumn: f.column } } }],
+        locations: [{ physicalLocation: { artifactLocation: { uri: f.path.split(/[\\/]/).map(encodeURIComponent).join('/') }, region: { startLine: f.line, startColumn: f.column } } }],
       })),
     }],
   };
