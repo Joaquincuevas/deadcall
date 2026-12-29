@@ -18,7 +18,7 @@ You can add a retirement record right from your browser without installing Node 
 1. Open the provider folder on GitHub (for example, `registry/openai/`).
 2. Click **Add file -> Create new file** (GitHub automatically forks the repo for you).
 3. Name the file with the exact ID from the issue (for example, `DC-2027-0008.yml`) and paste your YAML record.
-4. Click **Commit changes...** and open a pull request. GitHub Actions CI runs `npm test` automatically on your pull request.
+4. Click **Commit changes...** and open a pull request. GitHub Actions CI runs `npm test` on your pull request (on your first one, a maintainer approves the run).
 
 ## Add a retirement
 
