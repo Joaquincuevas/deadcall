@@ -27,9 +27,9 @@ So `deadcall` pairs an open YAML registry with parameter `blockers`. Running `de
 
 To test it on real codebases, I scanned 28 active public GitHub repos (>=500 stars, <=50 MB, pushed since 2025-06-01, non-fork, non-archived) matching `openai` or `anthropic` in README, description, or topics (script and anonymized counts are in `scripts/scan-public-repos.mjs` and `docs/public-scan-summary.json`):
 
-- 10 of 28 repos (35.7%) had at least one retiring model reference (8 of 28 in non-test files; 6 of 28 with non-test `gpt-4o`/`gpt-4.1` references).
-- 103 of 246 matches (41.9%; 139 of 246 are in tests or fixtures) were in files that also use a parameter the replacement may reject, so `fix` refused to touch them.
-- In a manual review of 30 stratified findings, 17 were live defaults/API calls/CI/catalogs, 9 were test fixtures, 4 were model-family prefix checks (all marked blocked), and 0 were unrelated non-LLM matches.
+- 10 of 28 repos (35.7%) had at least one retiring model string reference (246 total references, not verified API calls; 8 of 28 in non-test files; 6 of 28 with non-test `gpt-4o`/`gpt-4.1` references).
+- 103 of 246 references (41.9%; 139 of 246 are in tests or fixtures) were in files that also use a parameter the replacement may reject, so `fix` refused to touch them.
+- In a blind automated review of 30 findings from a 2026-12-29 re-scan (2 per baseline model ID; the original 2026-12-28 sample was not saved and this sample is not extrapolable to the 246 references), counting only code that calls the model as a true positive: 3/30 were true positives and 27/30 were false positives (13 lists/catalogs, 10 tests, 4 name comparisons; 13 of those were borderline, or 16/30 if counted as hits).
 
 Known limits: it matches exact model IDs in quoted strings (skipping full-line comments) and bare config values, so it won't catch dynamically built strings, and blockers inspect the whole file conservatively.
 

@@ -30,7 +30,7 @@ If you are migrating this week, swapping the model string alone will return HTTP
 2. `max_tokens` is rejected; use `max_completion_tokens` (Chat Completions) or `max_output_tokens` (Responses API).
 3. Function calling (`tools`) on Chat Completions requires `reasoning_effort: "none"`, or switching to the Responses API.
 
-I ran a quick scan across 28 active public GitHub repos (>=500 stars, <=50 MB, pushed since June 2025) matching `openai` or `anthropic` in README, description, or topics: 6 of 28 still had `gpt-4o`/`gpt-4.1` references outside test files, and 103 of 246 matches (41.9%; 139 of 246 are in tests or fixtures) were in files that also use a parameter the replacement may reject.
+I ran a quick scan across 28 active public GitHub repos (>=500 stars, <=50 MB, pushed since June 2025) matching `openai` or `anthropic` in README, description, or topics: 6 of 28 still had `gpt-4o`/`gpt-4.1` string references outside test files, and 103 of 246 references (not verified API calls; 41.9%, with 139 of 246 in tests or fixtures) were in files that also use a parameter the replacement may reject.
 
 If it helps anyone audit their own repos (including `.env` and YAML configs), I open-sourced a small local Node 20+ CLI + GitHub Action called `deadcall` that flags upcoming shutdowns and refuses to auto-rewrite files with incompatible parameters: https://github.com/Joaquincuevas/deadcall (MIT, runs offline, no API key).
 

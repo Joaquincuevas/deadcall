@@ -1,7 +1,7 @@
 ---
 title: "OpenAI shuts down gpt-4o and gpt-4.1 on Jan 14 — why blind find-and-replace breaks migrations"
 published: false
-description: "We scanned 28 active public repos matching openai or anthropic in README, description, or topics. 103 of 246 matches (41.9%; 139 in tests or fixtures) were in files that also use a parameter the replacement may reject."
+description: "We scanned 28 active public repos matching openai or anthropic in README, description, or topics. 103 of 246 string references (41.9%; 139 in tests or fixtures) were in files that also use a parameter the replacement may reject."
 tags: openai, anthropic, opensource, devops
 ---
 
@@ -20,11 +20,11 @@ Checking the official model docs before migrating surfaces real breaking changes
 
 To measure how often this shows up in the wild, I wrote a reproducible script (`scripts/scan-public-repos.mjs` in [deadcall](https://github.com/Joaquincuevas/deadcall)) that shallow-clones active public GitHub repositories (`>=500` stars, `<=50 MB`, pushed since `2025-06-01`, non-fork, non-archived) matching `openai` or `anthropic` in README, description, or topics, and outputs only anonymized aggregate counts:
 
-- **10 of 28 repos (35.7%)** had at least one retiring model reference (246 total matches: 107 non-test, 139 in tests or fixtures).
-- **8 of 28 repos (28.6%)** had references **outside test files** (107 non-test matches), and **6 of 28 (21.4%)** had non-test `gpt-4o`/`gpt-4.1` references.
-- **103 of 246 matches (41.9%; 139 of 246 are in tests or fixtures)** were in files that also use a parameter the replacement may reject.
+- **10 of 28 repos (35.7%)** had at least one retiring model string reference (246 total references, not verified API calls: 107 non-test, 139 in tests or fixtures).
+- **8 of 28 repos (28.6%)** had string references **outside test files** (107 non-test references), and **6 of 28 (21.4%)** had non-test `gpt-4o`/`gpt-4.1` references.
+- **103 of 246 references (41.9%; 139 of 246 are in tests or fixtures)** were in files that also use a parameter the replacement may reject.
 
-To check for false positives, I manually reviewed a stratified sample of 30 findings (2 per model ID): 17 were live defaults, API calls, CI workflow requests, or user-facing model catalogs; 9 were test fixtures; 4 were model-family prefix checks (all flagged as blocked so `fix` would not touch them); and 0 were unrelated non-LLM strings.
+In a blind automated review of 30 findings from a 2026-12-29 re-scan (2 per baseline model ID — the original 2026-12-28 sample was not saved, and this stratified sample is not extrapolable to the 246 references), counting only code that calls the model as a true positive: **3 / 30** were true positives and **27 / 30** were false positives (**13** model lists/catalogs, **10** tests, and **4** model-name comparisons; 13 of those 27 were borderline, which would be **16 / 30** if counted as hits).
 
 ## Catching shutdowns locally and in CI
 
