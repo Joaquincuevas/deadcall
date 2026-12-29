@@ -1,7 +1,7 @@
 ---
 title: "OpenAI shuts down gpt-4o and gpt-4.1 on Jan 14 — why blind find-and-replace breaks migrations"
 published: false
-description: "We scanned 28 active public repos matching openai or anthropic in README, description, or topics. 103 of 246 string references (41.9%; 139 in tests or fixtures) were in files that also use a parameter the replacement may reject."
+description: "OpenAI shuts down gpt-4o and gpt-4.1 on Jan 14. Why blind find-and-replace hits HTTP 400s on gpt-6-luna, plus a reproducible scan of 28 active public repos."
 tags: openai, anthropic, opensource, devops
 ---
 
@@ -18,15 +18,10 @@ Checking the official model docs before migrating surfaces real breaking changes
 
 ## What we found in 28 active public repos
 
-To measure how often this shows up in the wild, I wrote a reproducible script (`scripts/scan-public-repos.mjs` in [deadcall](https://github.com/Joaquincuevas/deadcall)) that shallow-clones active public GitHub repositories (`>=500` stars, `<=50 MB`, pushed since `2025-06-01`, non-fork, non-archived) matching `openai` or `anthropic` in README, description, or topics, and outputs only anonymized aggregate counts:
+To measure how often this shows up in the wild, I wrote a reproducible script (`scripts/scan-public-repos.mjs` in [deadcall](https://github.com/Joaquincuevas/deadcall)) that shallow-clones active public GitHub repositories (`>=500` stars, `<=50 MB`, pushed since `2025-06-01`, non-fork, non-archived) matching `openai` or `anthropic` in README, description, or topics, and outputs only anonymized aggregate counts (measured against `src/` commit `6e91605` on 28 held-out repositories):
 
-- **10 of 28 repos (35.7%)** had at least one retiring model string reference (246 total references, not verified API calls: 107 non-test, 139 in tests or fixtures).
-- **8 of 28 repos (28.6%)** had string references **outside test files** (107 non-test references), and **6 of 28 (21.4%)** had non-test `gpt-4o`/`gpt-4.1` references.
-- **103 of 246 references (41.9%; 139 of 246 are in tests or fixtures)** were in files that also use a parameter the replacement may reject.
-
-In a blind automated review of 30 findings from a 2026-12-29 re-scan (2 per baseline model ID — the original 2026-12-28 sample was not saved, and this stratified sample is not extrapolable to the 246 references), counting only code that calls the model as a true positive: **3 / 30** were true positives and **27 / 30** were false positives (**13** model lists/catalogs, **10** tests, and **4** model-name comparisons; 13 of those 27 were borderline, which would be **16 / 30** if counted as hits).
-
-*Note on scope:* Both the 2026-12-28 baseline scan and the 2026-12-29 sample ran against `src/scan.js` at commit `eaf78f5` (`src/` unchanged since `42e8c40`) — these are **pre-#32 numbers**. PR #32 changes detection, so if it is merged, these totals will no longer describe the tool and need to be re-measured on a different set of repositories.
+- **3 of 28 repos (10.7%)** had retiring model references (**17** references total: **10** auto-fixable, **4** in files that also use a parameter the replacement may reject, and **3** without an automatic replacement).
+- In a blind **automated review** of all 17 findings (no sampling), counting only code that calls the model as a true positive: **1 / 17** was a real model call (borderline, in 1 of the 28 repos) and **16 / 17** were false positives (**4** migrations/comparisons, **5** doc or error/log message strings, **3** lists/patterns, and **4** example config files; **7 / 17** counting all borderline cases as hits).
 
 ## Catching shutdowns locally and in CI
 
