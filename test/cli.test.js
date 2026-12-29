@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { run } from '../src/cli.js';
@@ -147,6 +147,16 @@ test('--format sarif emits SARIF 2.1.0 with location, rule and help URI', () => 
   assert.equal(loc.region.startLine, 1);
   assert.ok(loc.region.startColumn >= 1);
   assert.match(run0.tool.driver.rules[0].helpUri, /^https:/);
+});
+
+test('--format sarif percent-encodes each path segment', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'dc-'));
+  mkdirSync(join(dir, 'my src'));
+  writeFileSync(join(dir, 'my src', 'a b.py'), 'm = "gpt-4o"\n');
+  const lines = [];
+  run(['check', dir, '--format', 'sarif', '--today', '2026-12-01'], (s) => lines.push(s));
+  const { uri } = JSON.parse(lines.join('\n')).runs[0].results[0].locations[0].physicalLocation.artifactLocation;
+  assert.ok(uri.endsWith('/my%20src/a%20b.py'), uri);
 });
 
 test('invalid --format exits 2 with usage; empty results stay machine-readable', () => {
