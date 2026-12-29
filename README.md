@@ -18,13 +18,13 @@ API providers retire models on fixed dates (for example, OpenAI shuts down `gpt-
 Requires Node 20+. In Windows PowerShell, use `npx.cmd` if running scripts is disabled.
 
 ```bash
-npx github:Joaquincuevas/deadcall check .
+npx deadcall check .
 ```
 
 To rewrite calls that are safe to migrate automatically (leaving any file with incompatible parameters untouched and explaining why):
 
 ```bash
-npx github:Joaquincuevas/deadcall fix .
+npx deadcall fix .
 ```
 
 A replacement model can still behave differently. Always review the diff and run your tests.
