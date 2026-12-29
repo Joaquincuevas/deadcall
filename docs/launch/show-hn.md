@@ -30,6 +30,7 @@ To test it on real codebases, I scanned 28 active public GitHub repos (>=500 sta
 - 10 of 28 repos (35.7%) had at least one retiring model string reference (246 total references, not verified API calls; 8 of 28 in non-test files; 6 of 28 with non-test `gpt-4o`/`gpt-4.1` references).
 - 103 of 246 references (41.9%; 139 of 246 are in tests or fixtures) were in files that also use a parameter the replacement may reject, so `fix` refused to touch them.
 - In a blind automated review of 30 findings from a 2026-12-29 re-scan (2 per baseline model ID; the original 2026-12-28 sample was not saved and this sample is not extrapolable to the 246 references), counting only code that calls the model as a true positive: 3/30 were true positives and 27/30 were false positives (13 lists/catalogs, 10 tests, 4 name comparisons; 13 of those were borderline, or 16/30 if counted as hits).
+- Scope note: both the baseline scan and the sample ran against `src/scan.js` at commit `eaf78f5` (`src/` unchanged since `42e8c40`), prior to PR #32. Because #32 changes detection, if it is merged these totals will no longer describe the tool and must be re-measured on a different set of repositories.
 
 Known limits: it matches exact model IDs in quoted strings (skipping full-line comments) and bare config values, so it won't catch dynamically built strings, and blockers inspect the whole file conservatively.
 

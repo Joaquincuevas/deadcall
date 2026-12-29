@@ -2,6 +2,8 @@
 
 Attach a PNG render or screenshot of `docs/demo.svg` with each launch post.
 
+> **Draft note:** The 28-repo / 246-reference counts below are **pre-#32 numbers** measured against `src/scan.js` commit `eaf78f5` (`src/` unchanged since `42e8c40`). If PR #32 (which changes detection) is merged, these totals will no longer describe the tool and must be re-measured on a different set of repositories before publishing.
+
 ## X — Launch Thread (Tue 2027-01-05, 14:30 UTC)
 
 **Post 1/3:**

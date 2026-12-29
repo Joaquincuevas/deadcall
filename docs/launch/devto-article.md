@@ -26,6 +26,8 @@ To measure how often this shows up in the wild, I wrote a reproducible script (`
 
 In a blind automated review of 30 findings from a 2026-12-29 re-scan (2 per baseline model ID — the original 2026-12-28 sample was not saved, and this stratified sample is not extrapolable to the 246 references), counting only code that calls the model as a true positive: **3 / 30** were true positives and **27 / 30** were false positives (**13** model lists/catalogs, **10** tests, and **4** model-name comparisons; 13 of those 27 were borderline, which would be **16 / 30** if counted as hits).
 
+*Note on scope:* Both the 2026-12-28 baseline scan and the 2026-12-29 sample ran against `src/scan.js` at commit `eaf78f5` (`src/` unchanged since `42e8c40`) — these are **pre-#32 numbers**. PR #32 changes detection, so if it is merged, these totals will no longer describe the tool and need to be re-measured on a different set of repositories.
+
 ## Catching shutdowns locally and in CI
 
 I open-sourced [deadcall](https://github.com/Joaquincuevas/deadcall) (MIT) — an open YAML registry, local Node 20+ CLI, and GitHub Action. No API key is needed and no code leaves your machine.
