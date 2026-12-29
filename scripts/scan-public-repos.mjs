@@ -17,7 +17,7 @@ Options:
   --pushed-after <d>   ISO date filter for recent activity (default: 2025-06-01)
   --today <YYYY-MM-DD> Reference date for shutdown countdown (default: today UTC)
   --out <path>         Write aggregated public JSON report (never includes repo names)
-  --audit-out <path>   Write local-only sample findings for manual false-positive review
+  --audit-out <path>   Write local-only sample findings for false-positive review
   --help               Show this help
 `;
 
