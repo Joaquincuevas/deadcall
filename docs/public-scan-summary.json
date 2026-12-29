@@ -1,6 +1,7 @@
 {
-  "generated_at": "2026-12-28T17:02:01.980Z",
-  "reference_date": "2026-12-28",
+  "generated_at": "2026-12-29T18:12:42.347Z",
+  "reference_date": "2026-12-29",
+  "detector_src_commit": "6e916054bf51e3fa742d2108d16115369b8b2c87",
   "methodology": {
     "queries": [
       "openai in:readme,description,topics",
@@ -9,7 +10,9 @@
     "min_stars": 500,
     "max_size_kb": 50000,
     "pushed_after": "2025-06-01",
-    "limit_per_query": 20,
+    "limit_per_query": 60,
+    "max_repos": 28,
+    "excluded_repos_count": 29,
     "exclude_forks": true,
     "exclude_archived": true,
     "clone_depth": 1,
@@ -19,57 +22,37 @@
     "repos_discovered": 28,
     "repos_scanned": 28,
     "repos_failed_clone": 0,
-    "repos_with_findings": 10,
-    "repos_with_non_test_findings": 8,
-    "repos_with_shutdown_within_30d": 9,
-    "repos_with_dc_2027_0001": 8,
-    "repos_with_non_test_dc_2027_0001": 6,
-    "total_findings": 246,
-    "findings_non_test": 107,
-    "findings_in_tests": 139,
-    "findings_autofixable": 140,
-    "findings_blocked_by_params": 103,
+    "repos_with_findings": 3,
+    "repos_with_shutdown_within_30d": 3,
+    "repos_with_dc_2027_0001": 3,
+    "total_findings": 17,
+    "findings_autofixable": 10,
+    "findings_blocked_by_params": 4,
     "findings_manual_only": 3
   },
   "by_record": {
-    "DC-2027-0001": 115,
-    "DC-2026-0001": 68,
-    "DC-2027-0003": 4,
-    "DC-2026-0002": 56,
-    "DC-2027-0002": 3
+    "DC-2027-0001": 10,
+    "DC-2027-0002": 3,
+    "DC-2026-0002": 3,
+    "DC-2027-0003": 1
   },
   "by_model": {
-    "gpt-4o": 64,
-    "gpt-5": 52,
-    "o3": 16,
-    "gpt-4.1-mini": 18,
-    "claude-opus-4-5": 4,
-    "gpt-4.1": 11,
-    "claude-sonnet-4-5": 38,
-    "gpt-4o-mini": 12,
-    "claude-sonnet-4-5-20250929": 18,
+    "gpt-4o-mini": 2,
+    "gpt-4o": 8,
     "whisper-1": 3,
-    "gpt-4o-2024-08-06": 2,
-    "gpt-4o-2024-11-20": 2,
-    "gpt-4o-mini-2024-07-18": 2,
-    "gpt-4.1-2025-04-14": 2,
-    "gpt-4.1-mini-2025-04-14": 2
+    "claude-sonnet-4-5": 1,
+    "claude-opus-4-5": 1,
+    "claude-sonnet-4-5-20250929": 2
   },
   "repos_by_record": {
-    "DC-2027-0001": 8,
-    "DC-2026-0001": 7,
-    "DC-2027-0003": 1,
-    "DC-2026-0002": 4,
-    "DC-2027-0002": 2
+    "DC-2027-0001": 3,
+    "DC-2027-0002": 1,
+    "DC-2026-0002": 2,
+    "DC-2027-0003": 1
   },
   "by_file_type": {
-    ".py": 123,
-    ".yml": 3,
-    ".json": 25,
-    ".ts": 44,
-    ".mjs": 28,
-    ".yaml": 19,
-    ".toml": 3,
-    ".tsx": 1
+    ".py": 1,
+    ".ts": 12,
+    ".toml": 4
   }
 }
