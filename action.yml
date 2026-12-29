@@ -7,6 +7,9 @@ inputs:
   fail-within:
     description: Fail only for shutdowns this many days away or closer
     default: '30'
+  format:
+    description: Output format (text, json, or sarif)
+    default: ''
 runs:
   using: composite
   steps:
@@ -17,8 +20,12 @@ runs:
         if [ -n "$FAIL_WITHIN" ]; then
           args+=(--fail-within "$FAIL_WITHIN")
         fi
+        if [ -n "$FORMAT" ]; then
+          args+=(--format "$FORMAT")
+        fi
         node "$GITHUB_ACTION_PATH/bin/deadcall.js" "${args[@]}"
       shell: bash
       env:
         SCAN_PATH: ${{ inputs.path }}
         FAIL_WITHIN: ${{ inputs.fail-within }}
+        FORMAT: ${{ inputs.format }}
