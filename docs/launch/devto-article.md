@@ -16,12 +16,13 @@ Checking the official model docs before migrating surfaces real breaking changes
 - **`gpt-6-luna`** defaults to `medium` reasoning effort and rejects `temperature`, `top_p`, `logprobs`, and `top_logprobs` unless `reasoning_effort` is set to `"none"`. It also rejects `max_tokens` (use `max_completion_tokens` or `max_output_tokens`), and Chat Completions function calling requires `reasoning_effort: "none"` (or the Responses API).
 - **`claude-opus-5-6`** rejects sampling parameters (`temperature`, `top_p`, `top_k`) and legacy `budget_tokens` thinking configs (use adaptive thinking instead).
 
-## What we found in 28 active public repos
+## What we found in a small sample of 28 active public repos
 
-To measure how often this shows up in the wild, I wrote a reproducible script (`scripts/scan-public-repos.mjs` in [deadcall](https://github.com/Joaquincuevas/deadcall)) that shallow-clones active public GitHub repositories (`>=500` stars, `<=50 MB`, pushed since `2025-06-01`, non-fork, non-archived) matching `openai` or `anthropic` in README, description, or topics, and outputs only anonymized aggregate counts (measured against `src/` commit `6e91605` on 28 held-out repositories):
+To measure how often this shows up in the wild, I wrote a reproducible script (`scripts/scan-public-repos.mjs` in [deadcall](https://github.com/Joaquincuevas/deadcall)) that shallow-clones active public GitHub repositories (`>=500` stars, `<=50 MB`, pushed since `2025-06-01`, non-fork, non-archived) matching `openai` or `anthropic` in README, description, or topics, and outputs only anonymized aggregate counts (measured on detector commit `4b487de` across 28 held-out repositories):
 
-- **3 of 28 repos (10.7%)** had retiring model references (**17** references total: **10** auto-fixable, **4** in files that also use a parameter the replacement may reject, and **3** without an automatic replacement).
-- In a blind **automated review** of all 17 findings (no sampling), counting only code that calls the model as a true positive: **1 / 17** was a real model call (borderline, in 1 of the 28 repos) and **16 / 17** were false positives (**4** migrations/comparisons, **5** doc or error/log message strings, **3** lists/patterns, and **4** example config files; **7 / 17** counting all borderline cases as hits).
+- **8 of 28 repos (28.6%)** had retiring model calls (**38** findings total: **22** calls — **9** auto-fixable, **9** blocked by incompatible parameters, **4** without an automatic replacement — plus **16** low-confidence warnings).
+- In a blind **automated AI review** of all 38 findings (seed `20261229`): **19 / 22** calls were real model calls (**86%**), and **4 / 16** warnings were real calls (**4 of 23** real calls stayed warnings only, all fallback expressions like `or "gpt-4o"`).
+- **Sample caveat**: 28 repositories is a small sample, and a single repository accounts for **23 of the 38** findings.
 
 ## Catching shutdowns locally and in CI
 
@@ -42,7 +43,7 @@ Or fail CI when a model is within 30 days of shutdown:
     fail-within: 30
 ```
 
-When you run `deadcall fix .`, it rewrites safe model IDs and skips any file that matches a parameter blocker, printing the exact reason and official documentation link.
+When you run `npx deadcall fix .`, it rewrites safe model IDs and skips any file that matches a parameter blocker, printing the exact reason and official documentation link.
 
 ## Help grow the registry
 

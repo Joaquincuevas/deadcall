@@ -23,13 +23,14 @@ The trap is that a blind find-and-replace often turns a future 404 into an immed
 - `gpt-6-luna` defaults to `medium` reasoning effort and rejects `temperature`, `top_p`, `logprobs`, `top_logprobs` (unless `reasoning_effort` is `"none"`), and `max_tokens`.
 - `claude-opus-5-6` rejects sampling parameters and legacy `budget_tokens` thinking configs.
 
-So `deadcall` pairs an open YAML registry with parameter `blockers`. Running `deadcall check .` reports upcoming shutdowns (and fails CI via the GitHub Action when a model is within `--fail-within` days). Running `deadcall fix .` rewrites safe calls and leaves files with incompatible parameters untouched, printing the exact reason and official doc link. It runs locally with Node 20+, needs no API key, and sends nothing off your machine.
+So `deadcall` pairs an open YAML registry with parameter `blockers`. Running `npx deadcall check .` reports upcoming shutdowns (and fails CI via the GitHub Action when a model is within `--fail-within` days). Running `npx deadcall fix .` rewrites safe calls and leaves files with incompatible parameters untouched, printing the exact reason and official doc link. It runs locally with Node 20+, needs no API key, and sends nothing off your machine.
 
-To test it on real codebases, I scanned 28 held-out active public GitHub repos (>=500 stars, <=50 MB, pushed since 2025-06-01, non-fork, non-archived) matching `openai` or `anthropic` in README, description, or topics (script and anonymized counts are in `scripts/scan-public-repos.mjs` and `docs/public-scan-summary.json`, measured against `src/` commit `6e91605`):
+To test it on real codebases, I scanned a small held-out sample of 28 active public GitHub repos (>=500 stars, <=50 MB, pushed since 2025-06-01, non-fork, non-archived) matching `openai` or `anthropic` in README, description, or topics (script and anonymized counts are in `scripts/scan-public-repos.mjs` and `docs/public-scan-summary.json`, measured on detector commit `4b487de`):
 
-- 3 of 28 repos (10.7%) had retiring model references: 17 references total (10 auto-fixable, 4 in files that also use a parameter the replacement may reject, 3 without an automatic replacement).
-- In a blind automated review of all 17 findings (no sampling), counting only code that calls the model as a true positive: 1/17 was a real model call (borderline, in 1 of the 28 repos) and 16/17 were false positives (4 migrations/comparisons, 5 doc or log/error message strings, 3 lists/patterns, 4 example configs; 7/17 counting all borderline cases as hits).
+- 8 of 28 repos (28.6%) had retiring model calls: 38 findings total — 22 calls (9 auto-fixable, 9 blocked by incompatible parameters, 4 without an automatic replacement) plus 16 low-confidence warnings.
+- In a blind automated AI review of all 38 findings (seed `20261229`): 19/22 calls were real model calls (86%), and 4/16 warnings were real calls (4 of 23 real calls stayed warnings only, all fallback expressions like `or "gpt-4o"`).
+- Sample caveat: 28 repos is a small sample, and one repo accounts for 23 of the 38 findings.
 
-Known limits: it matches exact model IDs in quoted strings (skipping tests, price catalogs, comments, lists, and name comparisons) and bare config values, so it won't catch dynamically built strings, and blockers inspect the whole file conservatively.
+Known limits: it matches exact model IDs in quoted strings (separating calls from warnings and skipping tests, price catalogs, comments, lists, and name comparisons) and bare config values, so it won't catch dynamically built strings, and blockers inspect the whole file conservatively.
 
-Adding a new retirement is a single YAML file (no JS needed), and there are open `good first issue` tickets for additional OpenAI, Anthropic, and Gemini retirements. Feedback on false positives, missing blockers, or output formats (JSON/SARIF is on the roadmap) is very welcome.
+Adding a new retirement is a single YAML file (no JS needed), and there are open `good first issue` tickets for additional OpenAI, Anthropic, and Gemini retirements. Feedback on false positives, missing blockers, or JSON/SARIF output is very welcome.
