@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or idea
+    url: https://github.com/Joaquincuevas/deadcall/discussions
+    about: Ask here before opening an issue.
+  - name: Security vulnerability
+    url: https://github.com/Joaquincuevas/deadcall/security/advisories/new
+    about: Report privately, not in a public issue.
