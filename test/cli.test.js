@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { run } from '../src/cli.js';
@@ -30,9 +30,9 @@ function file(text) {
 const quiet = () => {};
 
 test('fix rewrites a safe call and keeps the rest of the file', () => {
-  const path = file('a = "gpt-4o"; b = "gpt-4o"\r\nkeep = 1\r\n');
+  const path = file('model = "gpt-4o"; fallback_model = "gpt-4o"\r\nkeep = 1\r\n');
   assert.equal(run(['fix', path], quiet), 0);
-  assert.equal(readFileSync(path, 'utf8'), 'a = "gpt-6-luna"; b = "gpt-6-luna"\r\nkeep = 1\r\n');
+  assert.equal(readFileSync(path, 'utf8'), 'model = "gpt-6-luna"; fallback_model = "gpt-6-luna"\r\nkeep = 1\r\n');
 });
 
 test('fix leaves a file alone when a parameter would break', () => {
@@ -43,7 +43,7 @@ test('fix leaves a file alone when a parameter would break', () => {
 });
 
 test('--fail-within controls the exit code', () => {
-  const path = file('m = "gpt-4o"\n');
+  const path = file('model = "gpt-4o"\n');
   assert.equal(run([path, '--today', '2026-12-01', '--fail-within', '10'], quiet), 0);
   assert.equal(run([path, '--today', '2027-01-10', '--fail-within', '10'], quiet), 1);
 });
@@ -99,7 +99,7 @@ test('DC-2026-0001 blocks parameters rejected by gpt-6.2-sol', () => {
 });
 
 test('rejects empty --fail-within and non-ISO --today', () => {
-  const path = file('m = "gpt-4o"\n');
+  const path = file('model = "gpt-4o"\n');
   assert.equal(run([path, '--fail-within', ''], quiet), 2);
   assert.equal(run([path, '--fail-within', '   '], quiet), 2);
   assert.equal(run([path, '--today', '2026-1-1'], quiet), 2);
@@ -117,4 +117,65 @@ test('skips full-line comments and handles uppercase extensions', () => {
   assert.equal(count('models:\n  - gpt-4o#preview\n', 'config.yaml'), 0);
   assert.equal(isScannable('APP.PY'), true);
   assert.equal(isScannable('config.YAML'), true);
+});
+
+test('--format json prints findings with all fields and keeps exit codes', () => {
+  const path = file('model = "gpt-4o"\n');
+  const lines = [];
+  assert.equal(run(['check', path, '--format', 'json', '--today', '2026-12-01', '--fail-within', '10'], (s) => lines.push(s)), 0);
+  const findings = JSON.parse(lines.join('\n'));
+  assert.equal(findings.length, 1);
+  assert.deepEqual(Object.keys(findings[0]).sort(), ['blockers','column','confidence','daysUntil','id','line','model','path','provider','replacement','shutdown','source'].sort());
+  assert.equal(findings[0].id, 'DC-2027-0001');
+  assert.equal(findings[0].model, 'gpt-4o');
+  assert.equal(findings[0].line, 1);
+  assert.ok(findings[0].column >= 1);
+  assert.equal(run(['check', path, '--format', 'json', '--today', '2027-01-10', '--fail-within', '10'], quiet), 1);
+});
+
+test('--format sarif emits SARIF 2.1.0 with location, rule and help URI', () => {
+  const path = file('model = "gpt-4o"\n');
+  const lines = [];
+  assert.equal(run(['check', path, '--format', 'sarif', '--today', '2026-12-01'], (s) => lines.push(s)), 1);
+  const sarif = JSON.parse(lines.join('\n'));
+  assert.equal(sarif.version, '2.1.0');
+  const run0 = sarif.runs[0];
+  assert.equal(run0.results.length, 1);
+  assert.equal(run0.results[0].ruleId, 'DC-2027-0001');
+  const loc = run0.results[0].locations[0].physicalLocation;
+  assert.equal(loc.artifactLocation.uri, path);
+  assert.equal(loc.region.startLine, 1);
+  assert.ok(loc.region.startColumn >= 1);
+  assert.match(run0.tool.driver.rules[0].helpUri, /^https:/);
+});
+
+test('--format sarif percent-encodes each path segment', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'dc-'));
+  mkdirSync(join(dir, 'my src'));
+  writeFileSync(join(dir, 'my src', 'a b.py'), 'model = "gpt-4o"\n');
+  const lines = [];
+  run(['check', dir, '--format', 'sarif', '--today', '2026-12-01'], (s) => lines.push(s));
+  const { uri } = JSON.parse(lines.join('\n')).runs[0].results[0].locations[0].physicalLocation.artifactLocation;
+  assert.ok(uri.endsWith('/my%20src/a%20b.py'), uri);
+});
+
+test('invalid --format exits 2 with usage; empty results stay machine-readable', () => {
+  const path = file('model = "gpt-4o"\n');
+  const lines = [];
+  assert.equal(run(['check', path, '--format', 'yaml'], (s) => lines.push(s)), 2);
+  assert.match(lines.join('\n'), /--format/);
+  const clean = file('model = "gpt-6-luna"\n');
+  const out = [];
+  assert.equal(run(['check', clean, '--format', 'json'], (s) => out.push(s)), 0);
+  assert.deepEqual(JSON.parse(out.join('\n')), []);
+});
+
+test('mentions are labelled in JSON and SARIF and never fail the check', () => {
+  const path = file('m = "gpt-4o"\n');
+  const json = [];
+  assert.equal(run(['check', path, '--format', 'json', '--today', '2027-01-20'], (s) => json.push(s)), 0);
+  assert.equal(JSON.parse(json.join('\n'))[0].confidence, 'low');
+  const sarif = [];
+  assert.equal(run(['check', path, '--format', 'sarif'], (s) => sarif.push(s)), 0);
+  assert.equal(JSON.parse(sarif.join('\n')).runs[0].results[0].level, 'note');
 });

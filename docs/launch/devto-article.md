@@ -30,7 +30,7 @@ I open-sourced [deadcall](https://github.com/Joaquincuevas/deadcall) (MIT) — a
 Run a one-line check against your repo:
 
 ```bash
-npx github:Joaquincuevas/deadcall check .
+npx deadcall check .
 ```
 
 Or fail CI when a model is within 30 days of shutdown:

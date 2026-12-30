@@ -18,16 +18,18 @@ API providers retire models on fixed dates (for example, OpenAI shuts down `gpt-
 Requires Node 20+. In Windows PowerShell, use `npx.cmd` if running scripts is disabled.
 
 ```bash
-npx github:Joaquincuevas/deadcall check .
+npx deadcall check .
 ```
 
 To rewrite calls that are safe to migrate automatically (leaving any file with incompatible parameters untouched and explaining why):
 
 ```bash
-npx github:Joaquincuevas/deadcall fix .
+npx deadcall fix .
 ```
 
 A replacement model can still behave differently. Always review the diff and run your tests.
+
+For CI and scripting, `deadcall check --format json` prints findings as JSON and `--format sarif` emits SARIF 2.1.0 for GitHub Code Scanning. Exit codes (including `--fail-within`) are unchanged across formats. Each finding carries `confidence`: `high` for calls, `low` for possible mentions (SARIF level `note`), which do not change the exit code.
 
 ## GitHub Action
 
@@ -54,6 +56,7 @@ Fail CI when a codebase calls a model shutting down within 30 days (set `fail-wi
 
 - Matches exact model IDs in quoted strings, plus bare values in config files (`.env`, `.yml`, `.yaml`, `.toml`, `.ini`).
 - Reports names the code can actually send. Comments, docstrings, lists, lookup tables, name comparisons, price catalogs and test files are skipped; pass a test file directly to scan it.
+- A call needs evidence: the name is assigned to something like `model`, or passed to a known SDK call. Anything else, including docs, examples and migrations, is listed as a possible mention that `fix` never rewrites and that does not fail the check.
 - Does not follow model IDs built dynamically at runtime.
 - Parameter blockers inspect the whole file, so they can warn conservatively when a file mixes endpoints or configs.
 - Shutdown dates apply to each provider's own API, not to Bedrock, Vertex, or Azure.
@@ -69,6 +72,12 @@ Adding a retirement is **one YAML file** and takes about 10 minutes — no JavaS
 See [ROADMAP.md](ROADMAP.md) for what comes next.
 
 If `deadcall` helped you catch a retiring model before it broke production, consider starring the repository so others can find it.
+
+## Contributors
+
+Thank you to everyone who has had a pull request merged:
+
+- [sarthakshetty94](https://github.com/sarthakshetty94): JSON and SARIF output ([#29](https://github.com/Joaquincuevas/deadcall/pull/29))
 
 ## License
 
