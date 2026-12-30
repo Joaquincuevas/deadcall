@@ -30,9 +30,9 @@ If you are migrating this week, swapping the model string alone will return HTTP
 2. `max_tokens` is rejected; use `max_completion_tokens` (Chat Completions) or `max_output_tokens` (Responses API).
 3. Function calling (`tools`) on Chat Completions requires `reasoning_effort: "none"`, or switching to the Responses API.
 
-I ran a quick scan across 28 active public GitHub repos (>=500 stars, <=50 MB, pushed since June 2025) matching `openai` or `anthropic` in README, description, or topics: 6 of 28 still had `gpt-4o`/`gpt-4.1` references outside test files, and 103 of 246 matches (41.9%; 139 of 246 are in tests or fixtures) were in files that also use a parameter the replacement may reject.
+I ran a reproducible scan across a small held-out sample of 28 active public GitHub repos (>=500 stars, <=50 MB, pushed since June 2025) matching `openai` or `anthropic` in README, description, or topics: 8 of 28 repos had retiring model calls (38 findings total: 22 calls — 9 auto-fixable, 9 blocked by incompatible parameters, 4 without an automatic replacement — plus 16 warnings). In a blind automated AI review of all 38 findings, 19/22 calls were real (86%) and 4/16 warnings were real calls (fallback expressions like `or "gpt-4o"`). Small sample caveat: 28 repos is small, and one repo accounts for 23 of the 38 findings.
 
-If it helps anyone audit their own repos (including `.env` and YAML configs), I open-sourced a small local Node 20+ CLI + GitHub Action called `deadcall` that flags upcoming shutdowns and refuses to auto-rewrite files with incompatible parameters: https://github.com/Joaquincuevas/deadcall (MIT, runs offline, no API key).
+If it helps anyone audit their own repos (including `.env` and YAML configs), you can run `npx deadcall check .` locally — it's a small open-source Node 20+ CLI + GitHub Action that flags upcoming shutdowns and refuses to auto-rewrite files with incompatible parameters: https://github.com/Joaquincuevas/deadcall (MIT, runs offline, no API key).
 
 ---
 
@@ -80,9 +80,9 @@ Runs locally with Node 20+, no API key needed. If you want to add more Anthropic
 
 Built a small open-source Node 20+ CLI + composite GitHub Action with a single runtime dependency (`yaml`) and `node:test`: https://github.com/Joaquincuevas/deadcall
 
-It scans code and config files for API models with scheduled shutdown dates (starting with OpenAI's 2027-01-14 `gpt-4o`/`gpt-4.1` shutdown and Anthropic's 2027-01-22 `claude-opus-4-5` retirement) and uses file-level regex `blockers` so `deadcall fix` only rewrites calls that won't immediately 400 on the replacement model.
+It scans code and config files for API models with scheduled shutdown dates (starting with OpenAI's 2027-01-14 `gpt-4o`/`gpt-4.1` shutdown and Anthropic's 2027-01-22 `claude-opus-4-5` retirement) and uses file-level regex `blockers` so `npx deadcall fix .` only rewrites calls that won't immediately 400 on the replacement model.
 
-Feedback on the scanner edge cases or `--format json`/SARIF design (issue #13) is very welcome.
+Feedback on the scanner edge cases or `--format json` / `--format sarif` output is very welcome.
 
 ---
 
