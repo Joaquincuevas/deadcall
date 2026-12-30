@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { loadRegistry } from '../src/registry.js';
 import { scanPath } from '../src/scan.js';
+import { isFixable } from '../src/fix.js';
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -212,9 +213,6 @@ function main() {
       high_blocked_by_params: 0,
       high_manual_only: 0,
       low_findings: 0,
-      low_autofixable: 0,
-      low_blocked_by_params: 0,
-      low_manual_only: 0,
       findings_autofixable: 0,
       findings_blocked_by_params: 0,
       findings_manual_only: 0,
@@ -286,15 +284,17 @@ function main() {
         if (daysUntil(f.record.shutdown, today) <= 30) {
           hasWithin30d = true;
         }
-        if (!f.record.replacement) {
-          stats.totals.findings_manual_only += 1;
-          stats.totals[`${conf}_manual_only`] += 1;
-        } else if (f.blockers.length > 0) {
-          stats.totals.findings_blocked_by_params += 1;
-          stats.totals[`${conf}_blocked_by_params`] += 1;
-        } else {
-          stats.totals.findings_autofixable += 1;
-          stats.totals[`${conf}_autofixable`] += 1;
+        if (conf === 'high') {
+          if (isFixable(f)) {
+            stats.totals.high_autofixable += 1;
+            stats.totals.findings_autofixable += 1;
+          } else if (!f.record.replacement) {
+            stats.totals.high_manual_only += 1;
+            stats.totals.findings_manual_only += 1;
+          } else {
+            stats.totals.high_blocked_by_params += 1;
+            stats.totals.findings_blocked_by_params += 1;
+          }
         }
 
         if (values['audit-out']) {

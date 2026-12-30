@@ -35,12 +35,9 @@
     "high_blocked_by_params": 9,
     "high_manual_only": 4,
     "low_findings": 16,
-    "low_autofixable": 7,
-    "low_blocked_by_params": 4,
-    "low_manual_only": 5,
-    "findings_autofixable": 16,
-    "findings_blocked_by_params": 13,
-    "findings_manual_only": 9
+    "findings_autofixable": 9,
+    "findings_blocked_by_params": 9,
+    "findings_manual_only": 4
   },
   "by_record": {
     "DC-2027-0001": 27,

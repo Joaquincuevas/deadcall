@@ -42,7 +42,7 @@ Query filters: public, non-fork, non-archived repositories with `>= 500` stars, 
 | Repositories with `DC-2027-0001` (`gpt-4o`/`gpt-4.1`, shuts down `2027-01-14`) | 7 / 28 (25.0%) |
 | Total findings | 38 (22 calls + 16 warnings) |
 | Calls (`high`) breakdown | 9 auto-fixable, 9 blocked by incompatible parameters, 4 without an automatic replacement |
-| Warnings (`low`) breakdown | 7 auto-fixable, 4 blocked by incompatible parameters, 5 without an automatic replacement |
+| Warnings (`low`) | 16 (never auto-rewritten by `deadcall fix`) |
 
 ## Blind automated review (AI, all 38 findings, seed `20261229`)
 
