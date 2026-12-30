@@ -11,6 +11,8 @@ npm install
 npm test
 ```
 
+You can also open the repository in GitHub Codespaces (**Code -> Codespaces**), which installs everything for you.
+
 ## No local setup (GitHub web editor)
 
 You can add a retirement record right from your browser without installing Node or Git:
@@ -38,3 +40,8 @@ Please don't edit `README.md`; maintainers add the table row after the merge, so
 - Every change to detection or fixing needs a test that fails before it.
 - Fixes are proposed as pull requests and reviewed by a person, never merged automatically.
 - Comment on an issue before you start, so two people don't do the same work.
+- A claim with no pull request after 3 days is open to others again.
+- AI tools are welcome. You must be able to explain every line, and dates and
+  model IDs must come from the official page you opened, not from a model.
+
+Questions? Ask in [Discussions](https://github.com/Joaquincuevas/deadcall/discussions).
