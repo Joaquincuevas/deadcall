@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-30
+
+### Added
+- `check --format json` and `--format sarif` (SARIF 2.1.0 for GitHub Code Scanning), with a `confidence` field per finding.
+
+### Fixed
+- SARIF file paths are percent-encoded.
+
 ### Changed
 - Fewer false positives: model names in comments, docstrings, lists, lookup tables, name comparisons, price catalogs and test files are no longer reported or rewritten.
 - Only names with evidence of reaching a call are findings. Others are listed as possible mentions: `fix` skips them and they do not change the exit code.
