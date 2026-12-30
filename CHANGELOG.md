@@ -6,6 +6,7 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 - Fewer false positives: model names in comments, docstrings, lists, lookup tables, name comparisons, price catalogs and test files are no longer reported or rewritten.
+- Only names with evidence of reaching a call are findings. Others are listed as possible mentions: `fix` skips them and they do not change the exit code.
 
 ## [0.1.0] - 2026-12-28
 

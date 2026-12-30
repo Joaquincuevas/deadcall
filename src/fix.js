@@ -1,5 +1,5 @@
-// A finding is fixable only if the record names a replacement and nothing blocks it.
-export const isFixable = (f) => Boolean(f.record.replacement) && f.blockers.length === 0;
+// Fixable only if the name reaches a call, a replacement exists and nothing blocks it.
+export const isFixable = (f) => f.confidence === 'high' && Boolean(f.record.replacement) && f.blockers.length === 0;
 
 export function fixText(text, findings) {
   const lines = text.split(/(?<=\n)/);

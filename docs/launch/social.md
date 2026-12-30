@@ -34,7 +34,7 @@ Adding a retirement is 1 YAML file — 10 `good first issue` tickets are open fo
 Check your repo locally in one line (Node 20+, no API key):
 
 ```bash
-npx github:Joaquincuevas/deadcall check .
+npx deadcall check .
 ```
 
 https://github.com/Joaquincuevas/deadcall
