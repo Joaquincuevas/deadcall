@@ -202,14 +202,26 @@ function main() {
       repos_scanned: 0,
       repos_failed_clone: 0,
       repos_with_findings: 0,
+      repos_with_high_findings: 0,
+      repos_with_low_findings: 0,
       repos_with_shutdown_within_30d: 0,
       repos_with_dc_2027_0001: 0,
       total_findings: 0,
+      high_findings: 0,
+      high_autofixable: 0,
+      high_blocked_by_params: 0,
+      high_manual_only: 0,
+      low_findings: 0,
+      low_autofixable: 0,
+      low_blocked_by_params: 0,
+      low_manual_only: 0,
       findings_autofixable: 0,
       findings_blocked_by_params: 0,
       findings_manual_only: 0,
     },
     by_record: {},
+    by_record_high: {},
+    by_record_low: {},
     by_model: {},
     repos_by_record: {},
     by_file_type: {},
@@ -249,11 +261,23 @@ function main() {
 
       const seenRecordsInRepo = new Set();
       let hasWithin30d = false;
+      let hasHigh = false;
+      let hasLow = false;
       const fileLinesCache = new Map();
 
       for (const f of findings) {
         const relPath = relative(dir, f.path).replaceAll('\\', '/');
+        const conf = f.confidence === 'low' ? 'low' : 'high';
         stats.totals.total_findings += 1;
+        if (conf === 'high') {
+          hasHigh = true;
+          stats.totals.high_findings += 1;
+          inc(stats.by_record_high, f.record.id);
+        } else {
+          hasLow = true;
+          stats.totals.low_findings += 1;
+          inc(stats.by_record_low, f.record.id);
+        }
         inc(stats.by_record, f.record.id);
         inc(stats.by_model, f.model);
         inc(stats.by_file_type, classifyExt(relPath));
@@ -264,10 +288,13 @@ function main() {
         }
         if (!f.record.replacement) {
           stats.totals.findings_manual_only += 1;
+          stats.totals[`${conf}_manual_only`] += 1;
         } else if (f.blockers.length > 0) {
           stats.totals.findings_blocked_by_params += 1;
+          stats.totals[`${conf}_blocked_by_params`] += 1;
         } else {
           stats.totals.findings_autofixable += 1;
+          stats.totals[`${conf}_autofixable`] += 1;
         }
 
         if (values['audit-out']) {
@@ -291,11 +318,19 @@ function main() {
             permalink: `https://github.com/${repo.fullName}/blob/${sha}/${relPath}#L${f.line}`,
             model: f.model,
             record: f.record.id,
+            confidence: conf,
             blocked: f.blockers.length > 0,
             code,
             context,
           }));
         }
+      }
+
+      if (hasHigh) {
+        stats.totals.repos_with_high_findings += 1;
+      }
+      if (hasLow) {
+        stats.totals.repos_with_low_findings += 1;
       }
 
       for (const id of seenRecordsInRepo) {
