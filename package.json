@@ -1,6 +1,6 @@
 {
   "name": "deadcall",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Find and fix the API calls that are about to die.",
   "type": "module",
   "bin": { "deadcall": "bin/deadcall.js" },
