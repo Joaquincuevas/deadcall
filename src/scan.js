@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, extname, join, relative } from 'node:path';
-import { isCatalogPath, isMention, isTestPath, skeleton } from './context.js';
+import { isCatalogPath, isDoubtfulPath, isMention, isTestPath, reachesCall, skeleton } from './context.js';
 
 const SKIP_DIRS = new Set(['.git', 'node_modules', 'dist', 'build', 'vendor', '.venv', 'venv', '__pycache__', '.next']);
 const JS = new Set(['.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx']);
@@ -65,7 +65,20 @@ export function scanText(text, path, records) {
     const open = starts[i] + m.index - 1;
     if (code[open] === '\x01') return true; // comment or docstring
     if (code[open] === '_') return false; // quoted inside another string
-    return isMention(code.replaceAll('\x01', ' '), open, open + m[0].length + 1);
+    return isMention(bare, open, open + m[0].length + 1);
+  };
+  // The source with comments blanked, for reading what is assigned to what.
+  const source = isCode ? [...code].map((c, i) => (c === '\x01' ? ' ' : text[i])).join('') : '';
+  const bare = isCode ? code.replaceAll('\x01', ' ') : '';
+  // High when there is evidence the name reaches a call; low names are only warned about.
+  const confidence = (line, i, m) => {
+    if (!isCode) return reachesCall(line.slice(0, m.index).replace(/["'`]$/, '')) ? 'high' : 'low';
+    const open = starts[i] + m.index - 1;
+    // Inside another string only a request body counts: '{"model": "x"}'.
+    if (code[open] === '_') {
+      return /\\?["']model\\?["']\s*:\s*$/.test(source.slice(0, open)) ? 'high' : 'low';
+    }
+    return reachesCall(source.slice(Math.max(0, open - 2000), open), source) ? 'high' : 'low';
   };
   for (const record of records) {
     const blockers = blockersFor(record, text);
@@ -75,7 +88,7 @@ export function scanText(text, path, records) {
         if (!isCode && isCommentLine(line, path)) return;
         for (const m of line.matchAll(re)) {
           if (skip(line, i, m)) continue;
-          findings.push({ path, line: i + 1, column: m.index + 1, model, record, blockers });
+          findings.push({ path, line: i + 1, column: m.index + 1, model, record, blockers, confidence: confidence(line, i, m) });
         }
       });
     }
@@ -102,5 +115,9 @@ export function scanPath(root, records) {
   return walk(root)
     .filter((path) => !isIgnored(root, path))
     .filter((path) => statSync(path).size <= MAX_BYTES)
-    .flatMap((path) => scanText(readFileSync(path, 'utf8'), path, records));
+    .flatMap((path) => {
+      const findings = scanText(readFileSync(path, 'utf8'), path, records);
+      const doubtful = isDoubtfulPath(relative(root, path).replaceAll('\\', '/'));
+      return doubtful ? findings.map((f) => ({ ...f, confidence: 'low' })) : findings;
+    });
 }
