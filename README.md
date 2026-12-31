@@ -78,6 +78,7 @@ If `deadcall` helped you catch a retiring model before it broke production, cons
 Thank you to everyone who has had a pull request merged:
 
 - [sarthakshetty94](https://github.com/sarthakshetty94): JSON and SARIF output ([#29](https://github.com/Joaquincuevas/deadcall/pull/29))
+- [saswopnil](https://github.com/saswopnil): context check for short model IDs like `o3` ([#50](https://github.com/Joaquincuevas/deadcall/pull/50))
 
 ## License
 
