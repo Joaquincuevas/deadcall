@@ -22,8 +22,11 @@ for (const r of records) {
     const findings = scanText(r.test.before, 'app.py', records);
     assert.equal(findings[0]?.record.id, r.id);
     assert.equal(fixText(r.test.before, findings), r.test.after);
+    const contextual = r.match.requireContext ?? [];
+    assert.ok(Array.isArray(contextual) && contextual.every((id) => r.match.models.includes(id)));
     for (const model of r.match.models) {
-      assert.equal(scanText(`m = "${model}"`, 'app.py', records).length, 1, model);
+      assert.equal(scanText(`model = "${model}"`, 'app.py', records).length, 1, model);
+      assert.equal(scanText(`m = "${model}"`, 'app.py', records).length, contextual.includes(model) ? 0 : 1, model);
     }
   });
 }

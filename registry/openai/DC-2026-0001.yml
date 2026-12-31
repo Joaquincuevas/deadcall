@@ -10,6 +10,7 @@ match:
     - gpt-5-2025-08-07
     - o3
     - o3-2025-04-16
+  requireContext: [o3]
 blockers:
   - pattern: '(?:reasoning_effort|effort)["\x27]?\]?\s*[=:]\s*["\x27](?:none|minimal)["\x27]'
     message: "gpt-6.2-sol requires reasoning effort of at least low (rejects none and minimal)."
