@@ -4,6 +4,9 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+- `o3` is only reported when there is evidence of a model call or setting; unrelated strings such as `label = "o3"` are ignored (#50).
+
 ## [0.1.1] - 2026-12-30
 
 ### Added
