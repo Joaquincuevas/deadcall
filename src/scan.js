@@ -84,11 +84,14 @@ export function scanText(text, path, records) {
     const blockers = blockersFor(record, text);
     for (const model of record.match.models) {
       const re = pattern(model, path);
+      const needsContext = record.match.requireContext?.includes(model);
       lines.forEach((line, i) => {
         if (!isCode && isCommentLine(line, path)) return;
         for (const m of line.matchAll(re)) {
           if (skip(line, i, m)) continue;
-          findings.push({ path, line: i + 1, column: m.index + 1, model, record, blockers, confidence: confidence(line, i, m) });
+          const level = confidence(line, i, m);
+          if (needsContext && level === 'low') continue;
+          findings.push({ path, line: i + 1, column: m.index + 1, model, record, blockers, confidence: level });
         }
       });
     }

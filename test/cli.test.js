@@ -29,6 +29,26 @@ function file(text) {
 }
 const quiet = () => {};
 
+test('short model IDs need context at each occurrence', () => {
+  const unrelated = 'assert seen == ["o0", "o1", "o2", "o3", "o4"]\nlabel = "o3"\n';
+  const call = 'client.responses.create(model="o3", input="hello")\n';
+  const findings = scanText(unrelated + call, 'app.py', records);
+  assert.deepEqual(findings.map((f) => [f.line, f.confidence]), [[3, 'high']]);
+  const path = file(unrelated + call);
+  assert.equal(run(['fix', path], quiet), 0);
+  assert.equal(readFileSync(path, 'utf8'), unrelated + call.replace('"o3"', '"gpt-6.2-sol"'));
+});
+
+test('short IDs still match model settings and constants passed to calls', () => {
+  const env = 'PROVIDER=openai\nCELL=o3\nMODEL=o3\n';
+  const path = join(mkdtempSync(join(tmpdir(), 'dc-')), '.env');
+  writeFileSync(path, env);
+  assert.deepEqual(scanText(env, path, records).map((f) => f.line), [3]);
+  assert.equal(run(['fix', path], quiet), 0);
+  assert.equal(readFileSync(path, 'utf8'), 'PROVIDER=openai\nCELL=o3\nMODEL=gpt-6.2-sol\n');
+  assert.equal(count('DEFAULT = "o3"\ncreate(model=DEFAULT)', 'app.py'), 1);
+});
+
 test('fix rewrites a safe call and keeps the rest of the file', () => {
   const path = file('model = "gpt-4o"; fallback_model = "gpt-4o"\r\nkeep = 1\r\n');
   assert.equal(run(['fix', path], quiet), 0);
