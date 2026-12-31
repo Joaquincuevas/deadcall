@@ -14,6 +14,8 @@ https://github.com/Joaquincuevas/deadcall
 
 ## First comment (post immediately after submitting)
 
+Hacker News does not allow AI-written text. Use this as notes and write the comment in your own words.
+
 Hi HN, I built `deadcall` to catch retiring AI model IDs in code and config files before their shutdown date breaks production.
 
 OpenAI is shutting down `gpt-4o`, `gpt-4o-mini`, `gpt-4.1`, and `gpt-4.1-mini` on 2027-01-14 (https://developers.openai.com/api/docs/deprecations), and Anthropic is retiring `claude-opus-4-5` on 2027-01-22 (https://platform.claude.com/docs/en/about-claude/model-deprecations). Model names tend to hide in `.env` files, YAML configs, CI workflows, and scripts until requests start returning 404s.
